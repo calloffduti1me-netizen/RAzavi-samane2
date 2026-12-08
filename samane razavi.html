@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مجموعه مدارس شعب رضوی</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#f0f4f8;color:#1a202c;min-height:100vh;font-size:16px}
+#profileScreen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+#profileScreen h1{font-size:2rem;margin-bottom:8px;color:#2d3748;text-align:center}
+#profileScreen p{color:#718096;margin-bottom:30px;text-align:center}
+.profiles-grid{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;max-width:900px;width:100%}
+.profile-card{background:#fff;border-radius:16px;padding:20px;width:140px;text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);transition:all .2s;border:2px solid transparent}
+.profile-card:hover{transform:translateY(-4px);box-shadow:0 6px 16px rgba(0,0,0,.12);border-color:#4299e1}
+.profile-card:active{transform:scale(.97)}
+.profile-avatar{width:64px;height:64px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#fff;font-weight:700}
+.profile-name{font-weight:700;font-size:.95rem;margin-bottom:4px}
+.profile-role{font-size:.75rem;color:#718096}
+#mainScreen{display:none}
+.topbar{background:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 4px rgba(0,0,0,.06);position:sticky;top:0;z-index:10;flex-wrap:wrap;gap:8px}
+.topbar-info{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.topbar-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0}
+.topbar-text{min-width:0;overflow:hidden}
+.topbar-text > div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.btn{padding:8px 16px;border:none;border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:500;transition:all .2s;font-family:inherit;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:#4299e1;color:#fff}
+.btn-primary:hover{background:#3182ce}
+.btn-secondary{background:#edf2f7;color:#2d3748}
+.btn-secondary:hover{background:#e2e8f0}
+.btn-danger{background:#fc8181;color:#fff}
+.btn-danger:hover{background:#f56565}
+.btn-success{background:#48bb78;color:#fff}
+.btn-success:hover{background:#38a169}
+.btn-sm{padding:4px 10px;font-size:.8rem}
+.container{max-width:1000px;margin:0 auto;padding:20px}
+.card{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card h2{font-size:1.2rem;margin-bottom:16px;color:#2d3748}
+.card h3{font-size:1rem;margin-bottom:10px;color:#2d3748}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:.85rem;color:#4a5568;margin-bottom:4px;font-weight:500}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:1rem;font-family:inherit}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:#4299e1}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:10px;text-align:right;border-bottom:1px solid #edf2f7}
+th{background:#f7fafc;font-weight:600;color:#4a5568;font-size:.85rem}
+.role-badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:600}
+.role-مدیر{background:#fed7d7;color:#c53030}
+.role-دبیر{background:#c6f6d5;color:#276749}
+.role-دانش‌آموز{background:#bee3f8;color:#2c5282}
+.role-مشاور{background:#fefcbf;color:#975a16}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;overflow-x:auto;padding-bottom:4px}
+.tab{padding:8px 14px;border-radius:8px;background:#edf2f7;cursor:pointer;font-size:.9rem;border:none;font-family:inherit;white-space:nowrap;flex-shrink:0}
+.tab.active{background:#4299e1;color:#fff}
+.empty{text-align:center;color:#a0aec0;padding:30px;font-size:.9rem}
+.muted{color:#718096;font-size:.85rem}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1;min-width:180px}
+.msg{border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:10px;background:#f7fafc}
+.msg-mine{background:#ebf8ff;border-color:#bee3f8}
+.msg-header{display:flex;justify-content:space-between;font-size:.8rem;color:#4a5568;margin-bottom:6px;flex-wrap:wrap;gap:4px}
+.msg-text{font-size:.9rem;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.msg-file{margin-top:8px;font-size:.85rem}
+.msg-file a{color:#2b6cb0;text-decoration:none;background:#bee3f8;padding:6px 12px;border-radius:6px;display:inline-block}
+.subject-chip{display:inline-block;padding:4px 10px;background:#e6fffa;color:#234e52;border-radius:6px;font-size:.85rem;margin:3px}
+.grade-input{width:80px;padding:8px;border:1px solid #e2e8f0;border-radius:6px;text-align:center;font-size:1rem;transition:all .3s}
+.grade-input.saved{background:#c6f6d5;border-color:#48bb78}
+.select-box{padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-family:inherit;font-size:1rem}
+.notice{background:#fefcbf;border-right:4px solid #d69e2e;padding:12px;border-radius:8px;margin-bottom:10px;font-size:.9rem}
+.notice-time{font-size:.75rem;color:#975a16;margin-top:4px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;overflow:auto}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:16px;padding:24px;max-width:500px;width:100%;max-height:90vh;overflow:auto}
+.modal h2{font-size:1.2rem;margin-bottom:16px;color:#2d3748}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.student-edit-row{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:8px}
+.student-edit-row input{flex:1;padding:8px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:1rem;min-width:0}
+.score-pos{color:#276749;font-weight:700}
+.score-neg{color:#c53030;font-weight:700}
+.term-section{background:#f7fafc;padding:12px;border-radius:8px;margin-bottom:12px;border-right:4px solid #4299e1}
+.term-section h3{color:#2d3748;margin-bottom:8px}
+.search-box{position:relative;margin-bottom:16px}
+.search-box input{padding-right:40px}
+.search-icon{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#a0aec0;font-size:1.1rem;pointer-events:none}
+.chart-container{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px}
+.chart-bars{display:flex;align-items:flex-end;gap:12px;height:250px;padding:20px 0;border-bottom:2px solid #e2e8f0;overflow-x:auto}
+.chart-bar-wrap{flex:1;min-width:50px;display:flex;flex-direction:column;align-items:center;height:100%}
+.chart-bar{width:100%;max-width:60px;background:linear-gradient(to top,#4299e1,#63b3ed);border-radius:6px 6px 0 0;transition:all .5s;display:flex;align-items:flex-start;justify-content:center;padding-top:4px;color:#fff;font-weight:700;font-size:.75rem;min-height:20px}
+.chart-label{margin-top:8px;font-size:.75rem;color:#4a5568;text-align:center;word-break:break-word}
+#printArea{display:none;position:fixed;inset:0;background:#fff;z-index:999;padding:30px;overflow:auto}
+#printArea.show{display:block}
+.print-header{text-align:center;margin-bottom:24px;border-bottom:2px solid #2d3748;padding-bottom:12px}
+.print-header h1{font-size:1.5rem;margin-bottom:4px}
+.print-header p{color:#4a5568;font-size:.9rem}
+.print-info{display:flex;justify-content:space-between;margin-bottom:20px;font-size:.9rem;flex-wrap:wrap;gap:8px}
+.print-table{width:100%;border-collapse:collapse;margin-bottom:16px}
+.print-table th,.print-table td{border:1px solid #cbd5e0;padding:8px 12px;text-align:right}
+.print-table th{background:#edf2f7;font-weight:700}
+.print-avg{text-align:left;font-weight:700;margin-top:8px}
+.print-final{margin-top:24px;padding:12px;background:#ebf8ff;border:2px solid #4299e1;text-align:center;font-size:1.1rem;font-weight:700}
+.print-footer{margin-top:40px;display:flex;justify-content:space-between;font-size:.85rem;color:#4a5568;flex-wrap:wrap;gap:20px}
+.print-footer > div{text-align:center}
+.print-footer .line{border-top:1px solid #4a5568;padding-top:4px;margin-top:40px;min-width:150px}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{position:absolute;left:0;top:0;width:100%;padding:0}
+  .no-print{display:none !important}
+}
+@media (max-width: 768px){
+  body{font-size:15px}
+  .container{padding:12px}
+  .topbar{padding:10px 12px}
+  .topbar-buttons{width:100%;justify-content:space-between}
+  .topbar-buttons .btn{flex:1;padding:8px 6px;font-size:.8rem}
+  .card{padding:14px}
+  .card h2{font-size:1.05rem;margin-bottom:12px}
+  .row>*{min-width:100%}
+  .btn{padding:10px 14px;font-size:.9rem}
+  table{font-size:.85rem}
+  th,td{padding:8px 6px}
+  .profiles-grid{gap:12px}
+  .profile-card{width:calc(50% - 6px);max-width:140px}
+  .grade-input{width:70px;padding:6px}
+  .modal{padding:16px}
+  .chart-bars{height:200px;gap:8px}
+  .chart-label{font-size:.7rem}
+  .chart-bar-wrap{min-width:40px}
+  .tabs{margin-bottom:12px}
+  .tab{padding:8px 12px;font-size:.85rem}
+  .form-group input,.form-group select,.form-group textarea{padding:10px;font-size:16px}
+  .select-box{padding:10px;font-size:16px}
+}
+@media (max-width: 480px){
+  .profiles-grid{gap:8px}
+  .profile-card{padding:14px;width:calc(50% - 4px)}
+  .profile-avatar{width:52px;height:52px;font-size:1.5rem;margin-bottom:8px}
+  .profile-name{font-size:.85rem}
+  .topbar-text > div{font-size:.85rem}
+  .chart-bars{height:180px}
+  .term-section{padding:10px}
+}
+</style>
+</head>
+<body>
+
+<div id="profileScreen">
+<h1>🏫 مجموعه مدارس شعب رضوی</h1>
+<p>یک پروفایل انتخاب کنید</p>
+<div class="profiles-grid" id="profilesGrid"></div>
+<button class="btn btn-primary" style="margin-top:30px" onclick="showAddProfileModal()">+ افزودن پروفایل جدید</button>
+</div>
+
+<div id="mainScreen">
+<div class="topbar">
+<div class="topbar-info">
+<div class="topbar-avatar" id="topAvatar"></div>
+<div class="topbar-text">
+<div style="font-weight:bold;font-size:.95rem" id="topName"></div>
+<div class="muted" id="topRole"></div>
+</div>
+</div>
+<div class="topbar-buttons">
+<button class="btn btn-secondary btn-sm" onclick="exportBackup()">📤</button>
+<button class="btn btn-secondary btn-sm" onclick="document.getElementById('importFile').click()">📥</button>
+<button class="btn btn-secondary btn-sm" onclick="switchProfile()">تغییر</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(this)">
+</div>
+</div>
+<div class="container" id="content"></div>
+</div>
+
+<div class="modal-bg" id="addProfileModal">
+<div class="modal">
+<h2>افزودن پروفایل جدید</h2>
+<div class="form-group"><label>نام</label><input id="profName"></div>
+<div class="form-group"><label>نقش</label>
+<select id="profRole" onchange="onProfRoleChange()">
+<option>دانش‌آموز</option><option>دبیر</option><option>مشاور</option><option>مدیر</option>
+</select>
+</div>
+<div class="form-group" id="profClassGroup">
+<label>کلاس</label>
+<select id="profClass"><option value="">— بدون کلاس —</option></select>
+</div>
+<div class="modal-actions">
+<button class="btn btn-secondary" onclick="closeAddProfileModal()">انصراف</button>
+<button class="btn btn-primary" onclick="confirmAddProfile()">افزودن</button>
+</div>
+</div>
+</div>
+
+<div class="modal-bg" id="editClassModal">
+<div class="modal">
+<h2>ویرایش کلاس</h2>
+<div class="form-group"><label>نام کلاس</label><input id="editClassName"></div>
+<div class="form-group"><label>دروس (با کاما جدا کن)</label><input id="editClassSubjects"></div>
+<div class="form-group">
+<label>دانش‌آموزان</label>
+<div id="editStudentsList"></div>
+<button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="addNewStudentRow()">+ افزودن دانش‌آموز</button>
+</div>
+<div class="modal-actions">
+<button class="btn btn-secondary" onclick="closeEditClassModal()">انصراف</button>
+<button class="btn btn-primary" onclick="confirmEditClass()">ذخیره</button>
+</div>
+</div>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+let db=null;
+function initDB(){return new Promise((res,rej)=>{const r=indexedDB.open('school_files',1);r.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains('files'))d.createObjectStore('files',{keyPath:'id'})};r.onsuccess=e=>{db=e.target.result;res()};r.onerror=e=>rej(e)})}
+function saveFileToDB(file){return new Promise((res,rej)=>{const rd=new FileReader();rd.onload=e=>{const id='f'+Date.now()+Math.random().toString(36).slice(2,6);const tx=db.transaction('files','readwrite');tx.objectStore('files').put({id,name:file.name,type:file.type,data:e.target.result});tx.oncomplete=()=>res(id);tx.onerror=rej};rd.readAsDataURL(file)})}
+function getFileFromDB(id){return new Promise((res,rej)=>{const tx=db.transaction('files','readonly');const r=tx.objectStore('files').get(id);r.onsuccess=()=>res(r.result);r.onerror=rej})}
+
+const DB_KEY='school_data_v27';
+const roleColors={'مدیر':'#c53030','دبیر':'#276749','دانش‌آموز':'#2c5282','مشاور':'#975a16'};
+
+const DEFAULT_RECORD_TYPES=[
+  {id:'rt1',name:'غیبت غیرموجه',score:-3},{id:'rt2',name:'غیبت موجه',score:-1},
+  {id:'rt3',name:'تاخیر',score:-1},{id:'rt4',name:'صحبت در کلاس',score:-1},
+  {id:'rt5',name:'بی‌توجهی به درس',score:-2},{id:'rt6',name:'بی‌نظمی در کلاس',score:-2},
+  {id:'rt7',name:'استفاده از موبایل',score:-2},{id:'rt8',name:'عدم انجام تکلیف',score:-2},
+  {id:'rt9',name:'عدم همراه داشتن وسایل',score:-1},{id:'rt10',name:'مسخره کردن همکلاسی',score:-3},
+  {id:'rt11',name:'بی‌احترامی به دبیر',score:-4},{id:'rt12',name:'تقلب',score:-5},
+  {id:'rt13',name:'پاسخ صحیح به سؤال',score:2},{id:'rt14',name:'پاسخ عالی به سؤال',score:3},
+  {id:'rt15',name:'حل سؤال پای تخته',score:3},{id:'rt16',name:'حل صحیح تمرین',score:2},
+  {id:'rt17',name:'حل تمرین چالشی',score:3},{id:'rt18',name:'مشارکت فعال در بحث',score:2},
+  {id:'rt19',name:'پرسش خوب از درس',score:2},{id:'rt20',name:'ارائه کنفرانس',score:3},
+  {id:'rt21',name:'ارائه کنفرانس عالی',score:4},{id:'rt22',name:'ارائه تحقیق',score:3},
+  {id:'rt23',name:'ارائه پروژه',score:3},{id:'rt24',name:'ارائه خلاقانه',score:4},
+  {id:'rt25',name:'تکلیف کامل',score:2},{id:'rt26',name:'تکلیف فوق‌العاده',score:3},
+  {id:'rt27',name:'تحویل به‌موقع تکلیف',score:2},{id:'rt28',name:'پیشرفت چشمگیر',score:3},
+  {id:'rt29',name:'تلاش مستمر',score:2},{id:'rt30',name:'نظم و انضباط عالی',score:2},
+  {id:'rt31',name:'حضور منظم',score:1},{id:'rt32',name:'رعایت ادب و احترام',score:2},
+  {id:'rt33',name:'رعایت مقررات کلاس',score:2},{id:'rt34',name:'کمک به دبیر',score:2},
+  {id:'rt35',name:'مسئولیت‌پذیری',score:2},{id:'rt36',name:'کمک به همکلاسی',score:2},
+  {id:'rt37',name:'همکاری در کار گروهی',score:2},{id:'rt38',name:'خلاقیت در کلاس',score:3},
+  {id:'rt39',name:'ایده نو و خلاقانه',score:4},{id:'rt40',name:'شرکت در مسابقه',score:3},
+  {id:'rt41',name:'کسب رتبه در مسابقه',score:5},{id:'rt42',name:'دانش‌آموز نمونه',score:5},
+  {id:'rt43',name:'تشویق شفاهی',score:1},{id:'rt44',name:'نمره انضباط عالی',score:3},
+  {id:'rt45',name:'رفتار شایسته',score:2}
+];
+
+function getFamilyKey(fullName){
+  if(!fullName||typeof fullName!=='string')return '';
+  const parts=fullName.trim().split(/\s+/);
+  const family=parts.length>1?parts[parts.length-1]:parts[0];
+  const clean=family.replace(/[\u064B-\u065F\u0670\u200C]/g,'');
+  return clean.slice(0,3);
+}
+function sortPersian(arr,keyFn){
+  const collator=new Intl.Collator('fa',{sensitivity:'base'});
+  return [...arr].sort((a,b)=>{
+    const ak=typeof keyFn==='function'?keyFn(a):a;
+    const bk=typeof keyFn==='function'?keyFn(b):b;
+    const aFam=getFamilyKey(ak);const bFam=getFamilyKey(bk);
+    const cmp=collator.compare(aFam,bFam);
+    if(cmp!==0)return cmp;
+    return collator.compare(ak||'',bk||'');
+  });
+}
+
+function ensureDefaults(d){
+  d.messages=d.messages||[];d.grades=d.grades||[];d.classes=d.classes||[];d.users=d.users||[];d.records=d.records||[];
+  d.terms=d.terms||[]; d.homeworks=d.homeworks||[]; d.exams=d.exams||[]; d.examGrades=d.examGrades||[]; d.notes=d.notes||[]; d.studyTimers=d.studyTimers||[];
+  if(!d.settings) d.settings={schoolName:'مجموعه مدارس شعب رضوی',schoolSub:'(دوره اول دبیرستان)'};
+  if(!d.recordTypes||d.recordTypes.length===0){d.recordTypes=JSON.parse(JSON.stringify(DEFAULT_RECORD_TYPES))}
+  d.grades.forEach(g=>{if(!g.updatedAt)g.updatedAt=Date.now()});
+  return d;
+}
+function loadData(){
+  const raw=localStorage.getItem(DB_KEY);
+  if(raw){return ensureDefaults(JSON.parse(raw))}
+  const oldKeys=['school_data_v26','school_data_v25','school_data_v24','school_data_v23','school_data_v22','school_data_v21','school_data_v20','school_data_v19','school_data_v18','school_data_v17','school_data_v16','school_data_v15','school_data_v14','school_data_v13','school_data_v12','school_data_v11','school_data_v10','school_data_v9','school_data_v8','school_data_v7'];
+  for(const k of oldKeys){
+    const old=localStorage.getItem(k);
+    if(old){try{const d=ensureDefaults(JSON.parse(old));d.currentUserId=null;localStorage.setItem(DB_KEY,JSON.stringify(d));return d}catch(e){}}
+  }
+  return ensureDefaults({users:[{id:'u1',name:'مدیر اصلی',role:'مدیر',color:'#c53030'}],classes:[],messages:[],grades:[],records:[],recordTypes:JSON.parse(JSON.stringify(DEFAULT_RECORD_TYPES)),currentUserId:null});
+}
+function saveData(){localStorage.setItem(DB_KEY,JSON.stringify(data))}
+let data=loadData();
+
+function getRecordTypes(){return (data.recordTypes||[]).slice().sort((a,b)=>a.score-b.score)}
+function getRecordTypeScore(name){const t=(data.recordTypes||[]).find(x=>x.name===name);return t?t.score:0}
+
+function exportBackup(){
+  const backup={exportedAt:new Date().toISOString(),data:data};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='school_backup_'+Date.now()+'.json';a.click();
+}
+function importBackup(input){
+  const file=input.files[0];if(!file)return;
+  const rd=new FileReader();
+  rd.onload=e=>{
+    try{
+      let parsed=JSON.parse(e.target.result);
+      let rawData=null;
+      if(parsed.data&&typeof parsed.data==='object'&&parsed.data.users){rawData=parsed.data}
+      else if(parsed.users&&Array.isArray(parsed.users)){rawData=parsed}
+      else if(Array.isArray(parsed)){rawData={users:parsed}}
+      else if(typeof parsed==='object'&&parsed!==null&&(parsed.classes||parsed.messages||parsed.grades)){rawData=parsed}
+      else{return alert('ساختار فایل ناشناخته است.\nکلیدها: '+Object.keys(parsed).join(', '))}
+      const newData=ensureDefaults({users:rawData.users||[],classes:rawData.classes||[],messages:rawData.messages||[],grades:rawData.grades||[],records:rawData.records||[],recordTypes:rawData.recordTypes||[],terms:rawData.terms||[],homeworks:rawData.homeworks||[],exams:rawData.exams||[],examGrades:rawData.examGrades||[],notes:rawData.notes||[],studyTimers:rawData.studyTimers||[],currentUserId:null});
+      if(newData.users.length===0)return alert('فایل کاربری ندارد');
+      if(!confirm(`👤 ${newData.users.length} کاربر\n🏫 ${newData.classes.length} کلاس\n📊 ${newData.grades.length} نمره\n📋 ${newData.records.length} مورد انضباطی\n\nادامه؟`))return;
+      data=newData;saveData();alert('✅ بازیابی شد');renderMain();
+    }catch(err){alert('خطا: '+err.message)}
+  };
+  rd.readAsText(file);input.value='';
+}
+
+function showAddProfileModal(){
+  document.getElementById('profName').value='';
+  document.getElementById('profRole').value='دانش‌آموز';
+  const classSel=document.getElementById('profClass');
+  classSel.innerHTML='<option value="">— بدون کلاس —</option>';
+  sortPersian(data.classes,c=>c.name).forEach(c=>{const opt=document.createElement('option');opt.value=c.id;opt.textContent=c.name;classSel.appendChild(opt)});
+  onProfRoleChange();
+  document.getElementById('addProfileModal').classList.add('show');
+  document.getElementById('profName').focus();
+}
+function closeAddProfileModal(){document.getElementById('addProfileModal').classList.remove('show')}
+function onProfRoleChange(){document.getElementById('profClassGroup').style.display=document.getElementById('profRole').value==='دانش‌آموز'?'block':'none'}
+function confirmAddProfile(){
+  const name=document.getElementById('profName').value.trim();
+  if(!name)return alert('نام خالی است');
+  const role=document.getElementById('profRole').value;
+  const classId=document.getElementById('profClass').value;
+  const newUser={id:'u'+Date.now(),name,role,color:roleColors[role]};
+  data.users.push(newUser);
+  if(role==='دانش‌آموز'&&classId){const c=data.classes.find(x=>x.id===classId);if(c&&!c.studentIds.includes(newUser.id))c.studentIds.push(newUser.id)}
+  saveData();closeAddProfileModal();renderProfiles();
+}
+
+function renderProfiles(){
+  const g=document.getElementById('profilesGrid');g.innerHTML='';
+  if(data.users.length===0){g.innerHTML='<p class="muted">هنوز پروفایلی نیست.</p>';return}
+  sortPersian(data.users,u=>u.name).forEach(u=>{
+    const c=document.createElement('div');c.className='profile-card';c.onclick=()=>selectProfile(u.id);
+    c.innerHTML=`<div class="profile-avatar" style="background:${u.color||roleColors[u.role]}">${u.name[0]}</div><div class="profile-name">${u.name}</div><div class="profile-role">${u.role}</div>`;
+    g.appendChild(c);
+  });
+}
+function selectProfile(id){data.currentUserId=id;saveData();document.getElementById('profileScreen').style.display='none';document.getElementById('mainScreen').style.display='block';activeTab='home';renderMain()}
+function switchProfile(){data.currentUserId=null;saveData();document.getElementById('profileScreen').style.display='flex';document.getElementById('mainScreen').style.display='none';renderProfiles()}
+
+let activeTab='home';
+function currentUser(){return data.users.find(u=>u.id===data.currentUserId)}
+
+function renderMain(){
+  const u=currentUser();if(!u)return switchProfile();
+  document.getElementById('topAvatar').style.background=u.color||roleColors[u.role];
+  document.getElementById('topAvatar').textContent=u.name[0];
+  document.getElementById('topName').textContent=u.name;
+  document.getElementById('topRole').textContent=u.role;
+  
+  const tabs=[{id:'home',label:'خانه'}];
+  
+  if(u.role==='مدیر'){
+    tabs.push({id:'users',label:'کاربران'});
+    tabs.push({id:'classes',label:'کلاس‌ها'});
+    tabs.push({id:'terms',label:'📚 مدیریت ترم‌ها'});
+    tabs.push({id:'recordTypes',label:'⚙️ تنظیم موارد'});
+    tabs.push({id:'discipline',label:'📋 انضباطی'});
+    tabs.push({id:'classReport',label:'📊 کارنامه کلاسی'});
+    tabs.push({id:'attendance',label:'📝 حضور و غیاب'});
+    tabs.push({id:'schedule',label:'📅 برنامه هفتگی'});
+    tabs.push({id:'exams',label:'📝 امتحانات'});
+    tabs.push({id:'search',label:'🔍 جستجو'});
+    tabs.push({id:'settings',label:'⚙️ تنظیمات مدرسه'});
+  }
+  if(u.role==='دبیر'){
+    tabs.push({id:'classes',label:'کلاس‌ها'});
+    tabs.push({id:'grades',label:'ثبت نمره'});
+    tabs.push({id:'discipline',label:'📋 انضباطی'});
+    tabs.push({id:'classReport',label:'📊 کارنامه کلاسی'});
+    tabs.push({id:'attendance',label:'📝 حضور و غیاب'});
+    tabs.push({id:'schedule',label:'📅 برنامه هفتگی'});
+    tabs.push({id:'exams',label:'📝 امتحانات'});
+    tabs.push({id:'search',label:'🔍 جستجو'});
+  }
+  if(u.role==='مشاور'){
+    tabs.push({id:'classes',label:'کلاس‌ها'});
+    tabs.push({id:'discipline',label:'📋 انضباطی'});
+    tabs.push({id:'chat',label:'💬 گفتگوی کلاسی'});
+    tabs.push({id:'search',label:'🔍 جستجو'});
+  }
+  if(u.role==='دانش‌آموز'){
+    tabs.push({id:'notices',label:'🔔 اعلان‌ها'});
+    tabs.push({id:'report',label:'کارنامه من'});
+    tabs.push({id:'chart',label:'📊 نمودار'});
+    tabs.push({id:'history',label:'کارنامه‌های قبلی'});
+    tabs.push({id:'myRecord',label:'📋 پرونده من'});
+    tabs.push({id:'schedule',label:'📅 برنامه هفتگی'});
+    tabs.push({id:'exams',label:'📝 امتحانات'});
+    tabs.push({id:'studyTimer',label:'⏱️ تایمر مطالعه'});
+  }
+  
+  tabs.push({id:'homework',label:'📋 تکالیف'});
+  tabs.push({id:'chat',label:'💬 گفتگوی کلاسی'});
+  if(u.role!=='دانش‌آموز') tabs.push({id:'messages',label:'پیام‌ها'});
+
+  let html='<div class="tabs">';
+  tabs.forEach(t=>html+=`<button class="tab ${activeTab===t.id?'active':''}" onclick="setTab('${t.id}')">${t.label}</button>`);
+  html+='</div><div id="tabContent"></div>';
+  document.getElementById('content').innerHTML=html;
+  
+  const tc=document.getElementById('tabContent');
+  if(activeTab==='home')tc.innerHTML=renderHome(u);
+  else if(activeTab==='users')tc.innerHTML=renderUsers();
+  else if(activeTab==='classes')tc.innerHTML=renderClasses(u);
+  else if(activeTab==='terms')tc.innerHTML=renderTerms();
+  else if(activeTab==='recordTypes')tc.innerHTML=renderRecordTypes();
+  else if(activeTab==='grades'){tc.innerHTML=renderGrades(u);afterRenderGrades()}
+  else if(activeTab==='report')tc.innerHTML=renderReport(u);
+  else if(activeTab==='chart')tc.innerHTML=renderChart(u);
+  else if(activeTab==='history')tc.innerHTML=renderHistory(u);
+  else if(activeTab==='notices')tc.innerHTML=renderNotices(u);
+  else if(activeTab==='messages')tc.innerHTML=renderMessages(u);
+  else if(activeTab==='discipline'){tc.innerHTML=renderDiscipline(u);setTimeout(initDiscipline,0)}
+  else if(activeTab==='myRecord')tc.innerHTML=renderMyRecord(u);
+  else if(activeTab==='search')tc.innerHTML=renderSearch();
+  else if(activeTab==='settings')tc.innerHTML=renderSettings();
+  else if(activeTab==='classReport')tc.innerHTML=renderClassReport(u);
+  else if(activeTab==='attendance'){tc.innerHTML=renderAttendance(u);setTimeout(initAttendance,0)}
+  else if(activeTab==='schedule'){tc.innerHTML=renderSchedule(u);setTimeout(initSchedule,0)}
+  else if(activeTab==='homework'){tc.innerHTML=renderHomework(u);setTimeout(initHomework,0)}
+  else if(activeTab==='chat'){tc.innerHTML=renderChat(u);setTimeout(initChat,0)}
+  else if(activeTab==='exams'){tc.innerHTML=renderExams(u);setTimeout(initExams,0)}
+  else if(activeTab==='studyTimer')tc.innerHTML=renderStudyTimer(u);
+}
+function setTab(id){activeTab=id;renderMain()}
+
+function renderHome(u){
+  let html='';
+  
+  if(u.role==='دانش‌آموز'){
+    html += renderStudentIdCard(u);
+  }
+
+  html+='<div class="card"><h2>📢 اطلاعیه‌ها و اعلانات</h2>';
+  let notices = [];
+  if(u.role === 'دانش‌آموز'){
+    const myClassIds=data.classes.filter(c=>c.studentIds.includes(u.id)).map(c=>c.id);
+    notices = (data.messages||[]).filter(m=>{
+      const from=data.users.find(x=>x.id===m.fromId);
+      if(!from||from.role!=='دبیر')return false;
+      if(m.type==='chat')return false;
+      if(m.toClassId&&myClassIds.includes(m.toClassId))return true;
+      if(m.toIds&&m.toIds.includes(u.id))return true;
+      return false;
+    });
+  } else {
+    notices = (data.messages||[]).filter(m=>{
+      const from = data.users.find(x=>x.id===m.fromId);
+      if(!from) return false;
+      if(m.type==='chat')return false;
+      return (from.role === 'دبیر' || from.role === 'مدیر');
+    });
+  }
+  notices.sort((a,b)=>b.date-a.date);
+  
+  if(notices.length === 0) {
+    html += `<p class="empty" style="padding:20px;text-align:center;color:#a0aec0">هنوز اعلانی ثبت نشده است.</p>`;
+  } else {
+    notices.slice(0, 10).forEach(m=>{
+      const from=data.users.find(x=>x.id===m.fromId);
+      html+=`<div style="background:#f7fafc;border-right:4px solid #3182ce;padding:12px;margin-bottom:10px;border-radius:6px">
+        <div style="font-size:0.8rem;color:#718096;margin-bottom:6px;display:flex;justify-content:space-between">
+          <span><strong>${from?.name||'?'}</strong> (${from?.role||'?'})</span>
+          <span>${new Date(m.date).toLocaleString('fa-IR')}</span>
+        </div>`;
+      if(m.text)html+=`<div style="font-size:0.9rem;line-height:1.6;color:#2d3748">${escapeHtml(m.text)}</div>`;
+      if(m.fileId)html+=`<div style="margin-top:8px"><a href="#" onclick="downloadFile('${m.fileId}');return false" style="background:#bee3f8;color:#2b6cb0;padding:4px 10px;border-radius:4px;text-decoration:none;font-size:0.85rem">📎 ${m.fileName}</a></div>`;
+      html+=`</div>`;
+    });
+  }
+  html+=`</div>`;
+  return html;
+}
+
+function renderStudentIdCard(u){
+  const myClasses = data.classes.filter(c => c.studentIds.includes(u.id));
+  let html = `<div class="card" style="position:relative;overflow:hidden;text-align:center;border:2px solid #1a365d">`;
+  html += `<div style="position:absolute;top:0;left:0;width:100px;height:100px;z-index:1;opacity:0.8">
+    <div style="position:absolute;width:30px;height:30px;transform:rotate(45deg);background:#1a365d;top:10px;left:10px"></div>
+    <div style="position:absolute;width:30px;height:30px;transform:rotate(45deg);background:#d69e2e;top:25px;left:25px"></div>
+    <div style="position:absolute;width:30px;height:30px;transform:rotate(45deg);background:#e53e3e;top:40px;left:15px;opacity:0.6"></div>
+  </div>`;
+  html += `<div style="position:relative;z-index:2">
+    <div style="width:60px;height:60px;background:#1a365d;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;color:#d69e2e;font-size:1.8rem">🏫</div>
+    <h2 style="color:#1a365d;font-size:1.2rem;margin-bottom:5px">${data.settings?.schoolName || 'مدرسه'}</h2>
+    <h3 style="color:#2d3748;font-size:1rem;font-weight:normal;margin-bottom:10px">${data.settings?.schoolSub || ''}</h3>
+    <div style="color:#fff;background:#1a365d;padding:5px 20px;border-radius:20px;display:inline-block;margin:10px 0;font-weight:bold;font-size:1.1rem;border:2px solid #d69e2e">${myClasses.length>0 ? myClasses[0].name : 'بدون کلاس'}</div>
+    <p style="color:#4a5568;font-size:0.9rem;margin-top:10px;margin-bottom:15px">لیست دانش‌آموزان کلاس</p>
+  </div>`;
+  if(myClasses.length > 0){
+    const c = myClasses[0];
+    const sortedStudents = sortPersian(c.studentIds.map(id => data.users.find(x => x.id === id)).filter(Boolean), s => s.name);
+    html += `<div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));gap:10px;position:relative;z-index:2;border-top:1px solid #edf2f7;padding-top:15px;text-align:right">`;
+    sortedStudents.forEach((s, idx) => {
+      const isEven = (idx+1) % 2 === 0;
+      html += `<div style="display:flex;align-items:center;gap:8px;font-size:0.9rem;color:#2d3748">
+        <div style="background:${isEven?'#d69e2e':'#1a365d'};color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:bold;flex-shrink:0">${idx+1}</div>
+        <span>${s.name}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+  html += `</div></div>`;
+  return html;
+}
+
+function renderSettings(){
+  let html = `<div class="card">
+    <h2>⚙️ تنظیمات شخصی‌سازی مدرسه</h2>
+    <div class="form-group"><label>نام مدرسه (بالای صفحه)</label><input id="setSchoolName" value="${data.settings?.schoolName || ''}"></div>
+    <div class="form-group"><label>زیرنویس (پایه و دوره)</label><input id="setSchoolSub" value="${data.settings?.schoolSub || ''}"></div>
+    <button class="btn btn-primary" onclick="saveSettings()">ذخیره تنظیمات</button>
+  </div>`;
+  return html;
+}
+function saveSettings(){
+  data.settings = {
+    schoolName: document.getElementById('setSchoolName').value.trim(),
+    schoolSub: document.getElementById('setSchoolSub').value.trim()
+  };
+  saveData(); alert('ذخیره شد'); renderMain();
+}
+
+function renderTerms(){
+  let html='<div class="card"><h2>📚 مدیریت ترم‌ها</h2>';
+  html+=`<div class="row">
+    <div class="form-group"><label>نام ترم جدید</label><input id="newTermName" placeholder="مثلاً ترم سوم ۱۴۰۳"></div>
+    <div class="form-group" style="display:flex;align-items:flex-end"><button class="btn btn-primary" onclick="addTerm()">افزودن ترم</button></div>
+  </div>`;
+  if(!data.terms || data.terms.length===0){
+    html+='<p class="empty">هنوز ترمی ساخته نشده. اولین ترم رو اضافه کن.</p>';
+  } else {
+    html+='<table><thead><tr><th>#</th><th>نام ترم</th><th>تعداد نمره ثبت شده</th><th>عملیات</th></tr></thead><tbody>';
+    data.terms.forEach((t,i)=>{
+      const count=data.grades.filter(g=>g.termId===t.id).length;
+      html+=`<tr><td>${i+1}</td><td>${t.name}</td><td class="muted">${count} نمره</td><td><button class="btn btn-danger btn-sm" onclick="deleteTerm('${t.id}')">حذف</button></td></tr>`;
+    });
+    html+='</tbody></table>';
+  }
+  html+='</div>';return html;
+}
+function addTerm(){
+  const name = document.getElementById('newTermName').value.trim();
+  if(!name) return alert('نام ترم خالی است');
+  data.terms = data.terms || [];
+  data.terms.push({ id: 't' + Date.now(), name: name });
+  saveData(); renderMain();
+}
+function deleteTerm(id){
+  const count = data.grades.filter(g => g.termId === id).length;
+  if(count > 0){
+    if(!confirm(`این ترم ${count} نمره ثبت شده دارد. با حذف ترم، نمرات بدون ترم می‌شوند. حذف شود؟`)) return;
+    data.grades.forEach(g => { if(g.termId === id) delete g.termId; });
+  } else {
+    if(!confirm('ترم حذف شود؟')) return;
+  }
+  data.terms = data.terms.filter(t => t.id !== id);
+  saveData(); renderMain();
+}
+
+function renderUsers(){
+  let html='<div class="card"><h2>مدیریت کاربران</h2>';
+  html+=`<div class="row">
+    <div class="form-group"><label>نام</label><input id="newUserName"></div>
+    <div class="form-group"><label>نقش</label>
+      <select id="newUserRole" onchange="toggleClassSelect()">
+        <option>دانش‌آموز</option><option>دبیر</option><option>مشاور</option><option>مدیر</option>
+      </select>
+    </div>
+    <div class="form-group" id="classSelectGroup">
+      <label>کلاس</label>
+      <select id="newUserClass"><option value="">— بدون کلاس —</option>`;
+  sortPersian(data.classes,c=>c.name).forEach(c=>html+=`<option value="${c.id}">${c.name}</option>`);
+  html+=`</select>
+    </div>
+    <div class="form-group" style="display:flex;align-items:flex-end">
+      <button class="btn btn-primary" onclick="addUser()">افزودن</button>
+    </div>
+  </div>
+  <div style="margin-bottom:15px"><button class="btn btn-success btn-sm" onclick="exportUsersCSV()">📥 خروجی اکسل کاربران</button></div>
+  <table><thead><tr><th>نام</th><th>نقش</th><th>کلاس</th><th>عملیات</th></tr></thead><tbody>`;
+  sortPersian(data.users,u=>u.name).forEach(u=>{
+    const userClasses=data.classes.filter(c=>c.studentIds.includes(u.id)).map(c=>c.name).join('، ')||'—';
+    html+=`<tr><td>${u.name}</td><td><span class="role-badge role-${u.role}">${u.role}</span></td>
+      <td class="muted">${u.role==='دانش‌آموز'?userClasses:'—'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">حذف</button></td></tr>`;
+  });
+  html+='</tbody></table></div>';return html;
+}
+function toggleClassSelect(){const r=document.getElementById('newUserRole');const g=document.getElementById('classSelectGroup');if(!r||!g)return;g.style.display=r.value==='دانش‌آموز'?'block':'none'}
+function addUser(){
+  const name=document.getElementById('newUserName').value.trim();
+  const role=document.getElementById('newUserRole').value;
+  if(!name)return alert('نام خالی است');
+  const classId=document.getElementById('newUserClass')?.value;
+  const newUser={id:'u'+Date.now(),name,role,color:roleColors[role]};
+  data.users.push(newUser);
+  if(role==='دانش‌آموز'&&classId){const c=data.classes.find(x=>x.id===classId);if(c&&!c.studentIds.includes(newUser.id))c.studentIds.push(newUser.id)}
+  saveData();renderMain();
+}
+function deleteUser(id){
+  if(!confirm('حذف شود؟'))return;
+  data.users=data.users.filter(u=>u.id!==id);
+  data.classes.forEach(c=>{c.studentIds=c.studentIds.filter(sid=>sid!==id)});
+  data.records=(data.records||[]).filter(r=>r.studentId!==id);
+  saveData();renderMain();
+}
+function exportUsersCSV(){
+  let csv='\uFEFFنام,نقش,کلاس\n';
+  sortPersian(data.users,u=>u.name).forEach(u=>{
+    const cls = data.classes.filter(c=>c.studentIds.includes(u.id)).map(c=>c.name).join('، ');
+    csv += `"${u.name}","${u.role}","${cls}"\n`;
+  });
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='users_export.csv';a.click();
+}
+
+function renderRecordTypes(){
+  let html='<div class="card"><h2>⚙️ تنظیم موارد انضباطی</h2>';
+  html+=`<div class="row">
+    <div class="form-group"><label>نام مورد</label><input id="newTypeName" placeholder="مثلاً حل تمرین چالشی"></div>
+    <div class="form-group"><label>امتیاز</label><input id="newTypeScore" type="number" step="1" placeholder="2"></div>
+    <div class="form-group" style="display:flex;align-items:flex-end"><button class="btn btn-primary" onclick="addRecordType()">افزودن</button></div>
+  </div>`;
+  const types=getRecordTypes();
+  if(types.length===0){html+='<p class="empty">هنوز موردی تعریف نشده.</p>'}
+  else{
+    html+='<table><thead><tr><th>نام</th><th>امتیاز</th><th>عملیات</th></tr></thead><tbody>';
+    types.forEach(t=>{
+      const cls=t.score>0?'score-pos':(t.score<0?'score-neg':'');
+      html+=`<tr><td>${t.name}</td><td class="${cls}">${t.score>0?'+':''}${t.score}</td><td><button class="btn btn-danger btn-sm" onclick="deleteRecordType('${t.id}')">حذف</button></td></tr>`;
+    });
+    html+='</tbody></table>';
+  }
+  html+='</div>';return html;
+}
+function addRecordType(){
+  const name=document.getElementById('newTypeName').value.trim();
+  const score=parseInt(document.getElementById('newTypeScore').value);
+  if(!name)return alert('نام خالی است');
+  if(isNaN(score)||score===0)return alert('امتیاز باید عددی غیر صفر باشد');
+  data.recordTypes=data.recordTypes||[];
+  if(data.recordTypes.some(t=>t.name===name))return alert('این مورد قبلاً وجود دارد');
+  data.recordTypes.push({id:'rt'+Date.now(),name,score});
+  saveData();renderMain();
+}
+function deleteRecordType(id){
+  if(!confirm('حذف شود؟'))return;
+  data.recordTypes=data.recordTypes.filter(t=>t.id!==id);
+  saveData();renderMain();
+}
+
+function renderClasses(u){
+  let html='<div class="card"><h2>ساخت کلاس جدید</h2>';
+  html+=`<div class="form-group"><label>نام کلاس</label><input id="newClassName" placeholder="مثلاً دهم ریاضی"></div>
+  <div class="form-group"><label>لیست دانش‌آموزان (هر اسم در یک خط)</label><textarea id="newClassStudents" rows="5" placeholder="علی رضایی&#10;مریم احمدی"></textarea></div>
+  <div class="form-group"><label>دروس (با کاما جدا کن)</label><input id="newClassSubjects" placeholder="ریاضی، فیزیک، شیمی"></div>
+  <button class="btn btn-primary" onclick="addClass()">ساخت کلاس</button></div>`;
+  if(data.classes.length===0){html+='<div class="card"><p class="empty">هنوز کلاسی ساخته نشده</p></div>'}
+  else{
+    sortPersian(data.classes,c=>c.name).forEach(c=>{
+      const students=sortPersian(c.studentIds.map(id=>data.users.find(u=>u.id===id)).filter(Boolean),s=>s.name).map(s=>s.name);
+      const subjects=c.subjects||[];
+      html+=`<div class="card"><h2>${c.name}</h2><p class="muted">${c.studentIds.length} دانش‌آموز</p>
+      <div style="margin:10px 0"><strong>دروس:</strong><br>${subjects.map(s=>`<span class="subject-chip">${s}</span>`).join('')||'<span class="muted">—</span>'}</div>
+      <div style="margin:10px 0"><strong>دانش‌آموزان:</strong><br><span class="muted">${students.join('، ')||'—'}</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm" onclick="openEditClass('${c.id}')">✏️ ویرایش</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteClass('${c.id}')">حذف کلاس</button>
+        <button class="btn btn-primary btn-sm" onclick="printClassList('${c.id}')">🖨️ پرینت لیست</button>
+      </div></div>`;
+    });
+  }
+  return html;
+}
+function addClass(){
+  const name=document.getElementById('newClassName').value.trim();
+  const studentsRaw=document.getElementById('newClassStudents').value;
+  const subjectsRaw=document.getElementById('newClassSubjects').value;
+  if(!name)return alert('نام کلاس خالی است');
+  const names=studentsRaw.split('\n').map(s=>s.trim()).filter(s=>s);
+  const subjects=subjectsRaw.split(/[،,\n]+/).map(s=>s.trim()).filter(s=>s);
+  const studentIds=[];
+  names.forEach(n=>{
+    let user=data.users.find(u=>u.name===n&&u.role==='دانش‌آموز');
+    if(!user){user={id:'u'+Date.now()+Math.random().toString(36).slice(2,6),name:n,role:'دانش‌آموز',color:roleColors['دانش‌آموز']};data.users.push(user)}
+    studentIds.push(user.id);
+  });
+  data.classes.push({id:'c'+Date.now(),name,studentIds,subjects});
+  saveData();activeTab='classes';renderMain();
+}
+function deleteClass(id){if(!confirm('کلاس حذف شود؟'))return;data.classes=data.classes.filter(c=>c.id!==id);saveData();renderMain()}
+
+function printClassList(id){
+  const c = data.classes.find(x=>x.id===id); if(!c) return;
+  const students = sortPersian(c.studentIds.map(sid=>data.users.find(u=>u.id===sid)).filter(Boolean), s=>s.name);
+  
+  let html = '<div class="no-print" style="text-align:center;margin-bottom:20px;padding:12px;background:#f7fafc;border-radius:8px">';
+  html += '<button class="btn btn-primary" onclick="window.print()" style="margin:4px">🖨️ چاپ / PDF</button> ';
+  html += '<button class="btn btn-secondary" onclick="closePrint()" style="margin:4px">✕ بستن</button></div>';
+  
+  html += `<div class="print-header"><h1>🏫 لیست دانش‌آموزان کلاس</h1><p>${data.settings?.schoolName||''}</p></div>`;
+  html += `<div class="print-info"><div><strong>کلاس:</strong> ${c.name}</div><div><strong>تعداد:</strong> ${students.length} نفر</div><div><strong>تاریخ:</strong> ${new Date().toLocaleDateString('fa-IR')}</div></div>`;
+  html += '<table class="print-table"><thead><tr><th>ردیف</th><th>نام و نام خانوادگی</th><th>امضا / حضور</th></tr></thead><tbody>';
+  students.forEach((s, idx) => {
+    html += `<tr><td>${idx+1}</td><td>${s.name}</td><td style="height:35px"></td></tr>`;
+  });
+  html += '</tbody></table>';
+  
+  const pa = document.getElementById('printArea');
+  pa.innerHTML = html;
+  pa.classList.add('show');
+}
+
+let editingClassId=null;
+function openEditClass(id){
+  const c=data.classes.find(x=>x.id===id);if(!c)return;
+  editingClassId=id;
+  document.getElementById('editClassName').value=c.name;
+  document.getElementById('editClassSubjects').value=(c.subjects||[]).join('، ');
+  renderEditStudentsList(c.studentIds);
+  document.getElementById('editClassModal').classList.add('show');
+}
+function renderEditStudentsList(studentIds){
+  const list=document.getElementById('editStudentsList');list.innerHTML='';
+  const students=sortPersian(studentIds.map(id=>data.users.find(u=>u.id===id)).filter(Boolean),s=>s.name);
+  if(students.length===0){list.innerHTML='<p class="muted">هنوز دانش‌آموزی نیست</p>';return}
+  students.forEach(stu=>{
+    const row=document.createElement('div');row.className='student-edit-row';row.dataset.uid=stu.id;
+    row.innerHTML=`<input type="text" value="${stu.name.replace(/"/g,'&quot;')}" placeholder="نام دانش‌آموز"><button class="btn btn-danger btn-sm" onclick="removeStudentFromEdit('${stu.id}')">✕</button>`;
+    list.appendChild(row);
+  });
+}
+function addNewStudentRow(){
+  const list=document.getElementById('editStudentsList');
+  const empty=Array.from(list.querySelectorAll('.muted'));empty.forEach(e=>e.remove());
+  const row=document.createElement('div');row.className='student-edit-row';row.dataset.uid='';
+  row.innerHTML=`<input type="text" placeholder="نام دانش‌آموز جدید"><button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button>`;
+  list.appendChild(row);row.querySelector('input').focus();
+}
+function removeStudentFromEdit(uid){
+  const row=document.querySelector(`.student-edit-row[data-uid="${uid}"]`);if(row)row.remove();
+}
+function confirmEditClass(){
+  const c=data.classes.find(x=>x.id===editingClassId);if(!c)return alert('کلاس پیدا نشد');
+  const newName=document.getElementById('editClassName').value.trim();
+  if(!newName)return alert('نام کلاس خالی است');
+  const subjectsRaw=document.getElementById('editClassSubjects').value;
+  const subjects=subjectsRaw.split(/[،,\n]+/).map(s=>s.trim()).filter(s=>s);
+  const rows=document.querySelectorAll('#editStudentsList .student-edit-row');
+  const newStudentIds=[];
+  rows.forEach(row=>{
+    const input=row.querySelector('input');const name=input.value.trim();if(!name)return;
+    const oldUid=row.dataset.uid;
+    if(oldUid){
+      const user=data.users.find(u=>u.id===oldUid);
+      if(user){user.name=name;newStudentIds.push(user.id)}
+    } else {
+      let user=data.users.find(u=>u.name===name&&u.role==='دانش‌آموز');
+      if(!user){user={id:'u'+Date.now()+Math.random().toString(36).slice(2,6),name,role:'دانش‌آموز',color:roleColors['دانش‌آموز']};data.users.push(user)}
+      if(!newStudentIds.includes(user.id))newStudentIds.push(user.id);
+    }
+  });
+  c.name=newName;c.subjects=subjects;c.studentIds=newStudentIds;
+  saveData();closeEditClassModal();renderMain();
+}
+function closeEditClassModal(){document.getElementById('editClassModal').classList.remove('show');editingClassId=null}
+
+function renderGrades(u){
+  if(data.classes.length===0)return '<div class="card"><p class="empty">اول کلاس بساز</p></div>';
+  let classOptions='';
+  sortPersian(data.classes,c=>c.name).forEach(c=>classOptions+=`<option value="${c.id}">${c.name}</option>`);
+  let termOptions='';
+  (data.terms||[]).forEach(t=>termOptions+=`<option value="${t.id}">${t.name}</option>`);
+  if(!termOptions) return '<div class="card"><p class="empty">اول از منوی «ترم‌ها» یک ترم بساز.</p></div>';
+  return `<div class="card"><h2>ثبت نمره</h2>
+    <div class="form-group"><label>ترم</label>
+      <select id="gradeTerm" class="select-box" style="width:100%" onchange="onSubjectChange()">${termOptions}</select>
+    </div>
+    <div class="form-group"><label>کلاس</label>
+      <select id="gradeClass" class="select-box" style="width:100%" onchange="onClassChange()">${classOptions}</select>
+    </div>
+    <div class="form-group"><label>درس</label>
+      <select id="gradeSubject" class="select-box" style="width:100%" onchange="onSubjectChange()"></select>
+    </div>
+    <div id="gradeTable"></div>
+  </div>`;
+}
+function afterRenderGrades(){onClassChange()}
+function onClassChange(){
+  const classSel=document.getElementById('gradeClass');const subjSel=document.getElementById('gradeSubject');const tableDiv=document.getElementById('gradeTable');
+  if(!classSel||!subjSel||!tableDiv)return;
+  const classId=classSel.value;const c=data.classes.find(x=>x.id===classId);
+  subjSel.innerHTML='';tableDiv.innerHTML='';if(!c)return;
+  if(!c.subjects||c.subjects.length===0){subjSel.innerHTML='<option value="">— درسی تعریف نشده —</option>';tableDiv.innerHTML='<p class="empty">این کلاس درسی ندارد</p>';return}
+  c.subjects.forEach(s=>{const opt=document.createElement('option');opt.value=s;opt.textContent=s;subjSel.appendChild(opt)});
+  onSubjectChange();
+}
+function onSubjectChange(){
+  const termSel=document.getElementById('gradeTerm');const classSel=document.getElementById('gradeClass');const subjSel=document.getElementById('gradeSubject');const tableDiv=document.getElementById('gradeTable');
+  if(!termSel||!classSel||!subjSel||!tableDiv)return;
+  const termId=termSel.value;const classId=classSel.value;const subject=subjSel.value;
+  const c=data.classes.find(x=>x.id===classId);
+  if(!c||!subject||!termId){tableDiv.innerHTML='<p class="empty">همه گزینه‌ها را انتخاب کن</p>';return}
+  let html=`<h3>درس: ${subject} — کلاس: ${c.name}</h3>
+    <table><thead><tr><th>دانش‌آموز</th><th>نمره</th><th>عملیات</th></tr></thead><tbody>`;
+  sortPersian(c.studentIds.map(sid=>data.users.find(u=>u.id===sid)).filter(Boolean),s=>s.name).forEach(stu=>{
+    const g=data.grades.find(g=>g.studentId===stu.id&&g.classId===classId&&g.subject===subject&&g.termId===termId);
+    html+=`<tr><td>${stu.name}</td>
+      <td><input class="grade-input" type="number" min="0" max="20" step="0.25" id="g_${stu.id}" value="${g?g.score:''}" placeholder="—"></td>
+      <td><button class="btn btn-primary btn-sm" onclick="saveGrade('${stu.id}','${classId}','${subject}','${termId}')">ذخیره</button></td></tr>`;
+  });
+  html+='</tbody></table>';tableDiv.innerHTML=html;
+}
+function saveGrade(sid,classId,subject,termId){
+  const input=document.getElementById('g_'+sid);if(!input)return;
+  const val=parseFloat(input.value);
+  const match=g=>g.studentId===sid&&g.classId===classId&&g.subject===subject&&g.termId===termId;
+  if(input.value.trim()===''){data.grades=data.grades.filter(g=>!match(g));saveData();return}
+  if(isNaN(val)||val<0||val>20){alert('نمره بین ۰ تا ۲۰');return}
+  data.grades=data.grades.filter(g=>!match(g));
+  data.grades.push({id:'g'+Date.now()+Math.random().toString(36).slice(2,6),studentId:sid,classId,subject,termId,score:val,updatedAt:Date.now()});
+  saveData();input.classList.add('saved');setTimeout(()=>input.classList.remove('saved'),1000);
+}
+
+function renderReport(u){
+  const myGrades=data.grades.filter(g=>g.studentId===u.id);
+  if(myGrades.length===0)return '<div class="card"><p class="empty">هنوز نمره‌ای نیست</p></div>';
+  let html='<div class="card"><h2>📜 کارنامه من</h2>';
+  html+='<div style="margin-bottom:12px"><button class="btn btn-primary btn-sm" onclick="printReport(\''+u.id+'\')">🖨️ پرینت کارنامه</button></div>';
+  let allTotal=0,allCount=0;
+  (data.terms||[]).forEach(t=>{
+    const tg=myGrades.filter(g=>g.termId===t.id);
+    if(tg.length===0)return;
+    html+=`<div class="term-section"><h3>📚 ${t.name}</h3>`;
+    const byClass={};tg.forEach(g=>{if(!byClass[g.classId])byClass[g.classId]=[];byClass[g.classId].push(g)});
+    let tt=0,tc=0;
+    Object.keys(byClass).forEach(cid=>{
+      const c=data.classes.find(x=>x.id===cid);if(!c)return;
+      html+=`<h4 style="margin:6px 0;color:#4a5568">${c.name}</h4><table><thead><tr><th>درس</th><th>نمره</th></tr></thead><tbody>`;
+      byClass[cid].forEach(g=>{html+=`<tr><td>${g.subject}</td><td>${g.score}</td></tr>`;tt+=g.score;tc++;allTotal+=g.score;allCount++});
+      const ca=(byClass[cid].reduce((s,g)=>s+g.score,0)/byClass[cid].length).toFixed(2);
+      html+=`</tbody></table><p class="muted" style="margin-top:4px">معدل: <strong>${ca}</strong></p>`;
+    });
+    const ta=tc>0?(tt/tc).toFixed(2):'—';
+    html+=`<div style="margin-top:8px;padding:8px;background:#ebf8ff;border-radius:6px"><strong>معدل ${t.name}: ${ta}</strong></div></div>`;
+  });
+  const fa=allCount>0?(allTotal/allCount).toFixed(2):'—';
+  html+=`<div style="margin-top:20px;padding:14px;background:#c6f6d5;border-radius:8px;text-align:center"><strong style="font-size:1.2rem">معدل کل: ${fa}</strong></div></div>`;
+  return html;
+}
+
+function renderHistory(u){
+  const myGrades=data.grades.filter(g=>g.studentId===u.id&&g.updatedAt);
+  if(myGrades.length===0)return '<div class="card"><p class="empty">تاریخچه‌ای نیست</p></div>';
+  let html='<div class="card"><h2>🗂️ کارنامه‌های قبلی</h2>';
+  const byClass={};myGrades.forEach(g=>{if(!byClass[g.classId])byClass[g.classId]=[];byClass[g.classId].push(g)});
+  Object.keys(byClass).forEach(cid=>{
+    const c=data.classes.find(x=>x.id===cid);if(!c)return;
+    html+=`<h3 style="margin-top:16px">${c.name}</h3><table><thead><tr><th>درس</th><th>نمره</th><th>تاریخ</th></tr></thead><tbody>`;
+    byClass[cid].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).forEach(g=>{
+      html+=`<tr><td>${g.subject}</td><td>${g.score}</td><td class="muted">${new Date(g.updatedAt).toLocaleString('fa-IR')}</td></tr>`;
+    });
+    html+='</tbody></table>';
+  });
+  html+='</div>';return html;
+}
+
+function renderDiscipline(u){
+  if(data.classes.length===0)return '<div class="card"><p class="empty">اول کلاس بساز</p></div>';
+  const types=getRecordTypes();
+  if(types.length===0)return '<div class="card"><p class="empty">هنوز موردی تعریف نشده.</p></div>';
+  let html='<div class="card"><h2>📋 ثبت مورد انضباطی</h2>';
+  let classOpts='';
+  sortPersian(data.classes,c=>c.name).forEach(c=>classOpts+=`<option value="${c.id}">${c.name}</option>`);
+  html+=`<div class="form-group"><label>کلاس</label><select id="discClass" class="select-box" style="width:100%" onchange="updateDiscStudents()">${classOpts}</select></div>
+  <div class="form-group"><label>دانش‌آموز</label><select id="discStudent" class="select-box" style="width:100%"></select></div>
+  <div class="form-group"><label>نوع مورد</label><select id="discType" class="select-box" style="width:100%">`;
+  types.forEach(t=>{html+=`<option value="${t.name}">${t.name} (${t.score>0?'+':''}${t.score})</option>`});
+  html+=`</select></div>
+  <div class="form-group"><label>توضیحات</label><textarea id="discNote" rows="2"></textarea></div>
+  <button class="btn btn-primary" onclick="saveDiscipline()">ثبت</button></div>`;
+  html+='<div class="card"><h3>📊 موارد ثبت‌شده</h3>';
+  if(!data.records||data.records.length===0){html+='<p class="empty">موردی نیست</p>'}
+  else{
+    html+='<table><thead><tr><th>دانش‌آموز</th><th>کلاس</th><th>نوع</th><th>امتیاز</th><th>ثبت‌کننده</th><th>تاریخ</th><th>حذف</th></tr></thead><tbody>';
+    data.records.slice().reverse().forEach(r=>{
+      const stu=data.users.find(x=>x.id===r.studentId);const cls=data.classes.find(c=>c.id===r.classId);const by=data.users.find(x=>x.id===r.byId);
+      const score=getRecordTypeScore(r.type);const cls2=score>0?'score-pos':(score<0?'score-neg':'');
+      html+=`<tr><td>${stu?.name||'?'}</td><td class="muted">${cls?.name||'?'}</td><td>${r.type}</td><td class="${cls2}">${score>0?'+':''}${score}</td><td class="muted">${by?.name||'?'}</td><td class="muted">${new Date(r.date).toLocaleString('fa-IR')}</td><td><button class="btn btn-danger btn-sm" onclick="deleteRecord('${r.id}')">✕</button></td></tr>`;
+    });
+    html+='</tbody></table>';
+  }
+  html+='</div>';return html;
+}
+function initDiscipline(){updateDiscStudents()}
+function updateDiscStudents(){
+  const classId=document.getElementById('discClass')?.value;const stuSel=document.getElementById('discStudent');if(!stuSel)return;
+  const c=data.classes.find(x=>x.id===classId);stuSel.innerHTML='';
+  if(!c||c.studentIds.length===0){stuSel.innerHTML='<option value="">— دانش‌آموزی نیست —</option>';return}
+  sortPersian(c.studentIds.map(sid=>data.users.find(u=>u.id===sid)).filter(Boolean),s=>s.name).forEach(stu=>{
+    const opt=document.createElement('option');opt.value=stu.id;opt.textContent=stu.name;stuSel.appendChild(opt);
+  });
+}
+function saveDiscipline(){
+  const classId=document.getElementById('discClass').value;
+  const studentId=document.getElementById('discStudent').value;
+  const type=document.getElementById('discType').value;
+  const note=document.getElementById('discNote').value.trim();
+  if(!classId||!studentId||!type)return alert('همه فیلدها را پر کن');
+  data.records=data.records||[];
+  data.records.push({id:'r'+Date.now()+Math.random().toString(36).slice(2,6),classId,studentId,type,note,byId:data.currentUserId,date:Date.now()});
+  saveData();renderMain();
+}
+function deleteRecord(id){
+  if(!confirm('حذف شود؟'))return;
+  data.records=data.records.filter(r=>r.id!==id);saveData();renderMain();
+}
+
+function renderMyRecord(u){
+  const myRecords=(data.records||[]).filter(r=>r.studentId===u.id).sort((a,b)=>b.date-a.date);
+  let html='<div class="card"><h2>📋 پرونده انضباطی من</h2>';
+  if(myRecords.length===0){html+='<p class="empty">هنوز موردی ثبت نشده — آفرین! 👏</p>';return html+'</div>'}
+  let pos=0,neg=0;
+  myRecords.forEach(r=>{const s=getRecordTypeScore(r.type);if(s>0)pos+=s;else if(s<0)neg+=s});
+  const total=pos+neg;
+  html+=`<div class="row">
+    <div class="card" style="background:#c6f6d5"><h2 style="color:#276749">+${pos}</h2><p class="muted">مثبت</p></div>
+    <div class="card" style="background:#fed7d7"><h2 style="color:#c53030">${neg}</h2><p class="muted">منفی</p></div>
+    <div class="card" style="background:#bee3f8"><h2 style="color:${total>=0?'#276749':'#c53030'}">${total>0?'+':''}${total}</h2><p class="muted">نهایی</p></div>
+  </div>`;
+  html+='<table><thead><tr><th>نوع</th><th>امتیاز</th><th>توضیحات</th><th>ثبت‌کننده</th><th>تاریخ</th></tr></thead><tbody>';
+  myRecords.forEach(r=>{
+    const by=data.users.find(x=>x.id===r.byId);const s=getRecordTypeScore(r.type);const cls2=s>0?'score-pos':(s<0?'score-neg':'');
+    html+=`<tr><td>${r.type}</td><td class="${cls2}">${s>0?'+':''}${s}</td><td class="muted">${escapeHtml(r.note||'—')}</td><td class="muted">${by?.name||'?'}</td><td class="muted">${new Date(r.date).toLocaleString('fa-IR')}</td></tr>`;
+  });
+  html+='</tbody></table></div>';return html;
+}
+
+function renderNotices(u){
+  const myClassIds=data.classes.filter(c=>c.studentIds.includes(u.id)).map(c=>c.id);
+  const notices=data.messages.filter(m=>{
+    const from=data.users.find(x=>x.id===m.fromId);if(!from||from.role!=='دبیر')return false;
+    if(m.type==='chat')return false;
+    if(m.toClassId&&myClassIds.includes(m.toClassId))return true;
+    if(m.toIds&&m.toIds.includes(u.id))return true;return false;
+  }).sort((a,b)=>b.date-a.date);
+  let html='<div class="card"><h2>🔔 اعلان‌های دبیران</h2>';
+  if(notices.length===0){html+='<p class="empty">اعلانی نیست</p>'}
+  else{notices.forEach(m=>{
+    const from=data.users.find(x=>x.id===m.fromId);
+    html+=`<div class="notice"><strong>${from?.name||'?'}</strong>`;
+    if(m.text)html+=`<div class="msg-text" style="margin-top:6px">${escapeHtml(m.text)}</div>`;
+    if(m.fileId)html+=`<div class="msg-file"><a href="#" onclick="downloadFile('${m.fileId}');return false">📎 ${m.fileName}</a></div>`;
+    html+=`<div class="notice-time">${new Date(m.date).toLocaleString('fa-IR')}</div></div>`;
+  })}
+  html+='</div>';return html;
+}
+
+function renderMessages(u){
+  const myMsgs=data.messages.filter(m=>(m.fromId===u.id||m.toIds.includes(u.id)) && m.type!=='chat');
+  let html='<div class="card"><h2>💬 ارسال پیام</h2>';
+  html+=`<div class="form-group"><label>نحوه ارسال</label><select id="sendMode" class="select-box" style="width:100%" onchange="onSendModeChange()"><option value="users">کاربران خاص</option><option value="class">کل کلاس</option></select></div>`;
+  html+=`<div id="modeUsers"><div class="form-group"><label>گیرنده(ها)</label><select id="msgTo" multiple size="4" class="select-box" style="width:100%">`;
+  sortPersian(data.users.filter(x=>x.id!==u.id),x=>x.name).forEach(x=>html+=`<option value="${x.id}">${x.name} (${x.role})</option>`);
+  html+='</select></div></div>';
+  html+=`<div id="modeClass" style="display:none"><div class="form-group"><label>کلاس</label><select id="msgClass" class="select-box" style="width:100%">`;
+  sortPersian(data.classes,c=>c.name).forEach(c=>html+=`<option value="${c.id}">${c.name} (${c.studentIds.length} نفر)</option>`);
+  html+='</select></div></div>';
+  html+=`<div class="form-group"><label>متن</label><textarea id="msgText" rows="3"></textarea></div>
+  <div class="form-group"><label>فایل</label><input type="file" id="msgFile"></div>
+  <button class="btn btn-primary" onclick="sendMessage()">ارسال</button></div>`;
+  html+='<div class="card"><h3>تاریخچه</h3>';
+  if(myMsgs.length===0)html+='<p class="empty">پیامی نیست</p>';
+  else{
+    myMsgs.slice().reverse().forEach(m=>{
+      const from=data.users.find(x=>x.id===m.fromId);const isMine=m.fromId===u.id;
+      let toLabel='';
+      if(m.toClassId){const cls=data.classes.find(c=>c.id===m.toClassId);toLabel=`کلاس: ${cls?.name||'?'}`}
+      else{toLabel=m.toIds.map(id=>data.users.find(x=>x.id===id)?.name||'?').join('، ')}
+      html+=`<div class="msg ${isMine?'msg-mine':''}"><div class="msg-header"><span><strong>${from?.name||'?'}</strong> → ${toLabel}</span><span>${new Date(m.date).toLocaleString('fa-IR')}</span></div>${m.text?`<div class="msg-text">${escapeHtml(m.text)}</div>`:''}`;
+      if(m.fileId)html+=`<div class="msg-file"><a href="#" onclick="downloadFile('${m.fileId}');return false">📎 ${m.fileName}</a></div>`;
+      html+='</div>';
+    });
+  }
+  html+='</div>';return html;
+}
+function onSendModeChange(){const mode=document.getElementById('sendMode').value;document.getElementById('modeUsers').style.display=mode==='users'?'block':'none';document.getElementById('modeClass').style.display=mode==='class'?'block':'none'}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+async function sendMessage(){
+  const u=currentUser();if(u.role==='دانش‌آموز')return alert('دانش‌آموزان اجازه ارسال پیام ندارند');
+  const mode=document.getElementById('sendMode').value;
+  const text=document.getElementById('msgText').value.trim();
+  const fileInput=document.getElementById('msgFile');
+  let toIds=[];let toClassId=null;
+  if(mode==='users'){
+    const toSelect=document.getElementById('msgTo');
+    toIds=Array.from(toSelect.selectedOptions).map(o=>o.value).filter(v=>v);
+    if(toIds.length===0)return alert('گیرنده انتخاب کن');
+  } else {
+    const classId=document.getElementById('msgClass').value;
+    if(!classId)return alert('کلاس انتخاب نشده');
+    const c=data.classes.find(x=>x.id===classId);
+    if(!c||c.studentIds.length===0)return alert('کلاس دانش‌آموز ندارد');
+    toIds=[...c.studentIds];toClassId=classId;
+  }
+  if(!text&&!fileInput.files[0])return alert('متن یا فایل لازم است');
+  let fileId=null,fileName=null;
+  if(fileInput.files[0]){try{fileId=await saveFileToDB(fileInput.files[0]);fileName=fileInput.files[0].name}catch(e){alert('خطا در فایل');return}}
+  data.messages.push({id:'m'+Date.now(),fromId:data.currentUserId,toIds,toClassId,text,fileId,fileName,date:Date.now()});
+  saveData();renderMain();
+}
+async function downloadFile(id){
+  const f=await getFileFromDB(id);if(!f)return alert('فایل پیدا نشد');
+  const a=document.createElement('a');a.href=f.data;a.download=f.name;a.click();
+}
+
+function renderSearch(){
+  let html='<div class="card"><h2>🔍 جستجو</h2>';
+  html+=`<div class="search-box"><span class="search-icon">🔍</span><input id="searchInput" placeholder="نام دانش‌آموز، درس، پیام، کلاس..." oninput="doSearch()"></div>`;
+  html+='<div id="searchResults"></div></div>';
+  setTimeout(()=>document.getElementById('searchInput')?.focus(),50);
+  return html;
+}
+function doSearch(){
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  const res=document.getElementById('searchResults');
+  if(!q){res.innerHTML='';return}
+  let html='';
+  const users=data.users.filter(u=>u.name.toLowerCase().includes(q));
+  if(users.length>0){
+    html+='<h3 style="margin-top:16px">👤 کاربران</h3><table><thead><tr><th>نام</th><th>نقش</th></tr></thead><tbody>';
+    users.forEach(u=>{
+      const classes=data.classes.filter(c=>c.studentIds.includes(u.id)).map(c=>c.name).join('، ');
+      html+=`<tr><td>${u.name}</td><td><span class="role-badge role-${u.role}">${u.role}</span> ${classes?'<span class="muted">('+classes+')</span>':''}</td></tr>`;
+    });
+    html+='</tbody></table>';
+  }
+  const classes=data.classes.filter(c=>c.name.toLowerCase().includes(q)||(c.subjects||[]).some(s=>s.toLowerCase().includes(q)));
+  if(classes.length>0){
+    html+='<h3 style="margin-top:16px">🏫 کلاس‌ها</h3><table><thead><tr><th>نام</th><th>دانش‌آموز</th><th>دروس</th></tr></thead><tbody>';
+    classes.forEach(c=>{html+=`<tr><td>${c.name}</td><td>${c.studentIds.length} نفر</td><td class="muted">${(c.subjects||[]).join('، ')}</td></tr>`});
+    html+='</tbody></table>';
+  }
+  const msgs=data.messages.filter(m=>(m.text||'').toLowerCase().includes(q)||(m.fileName||'').toLowerCase().includes(q));
+  if(msgs.length>0){
+    html+='<h3 style="margin-top:16px">💬 پیام‌ها</h3>';
+    msgs.slice(0,10).forEach(m=>{
+      const from=data.users.find(x=>x.id===m.fromId);
+      html+=`<div class="msg"><div class="msg-header"><span><strong>${from?.name||'?'}</strong></span><span>${new Date(m.date).toLocaleString('fa-IR')}</span></div>`;
+      if(m.text)html+=`<div class="msg-text">${escapeHtml(m.text)}</div>`;
+      if(m.fileId)html+=`<div class="msg-file"><a href="#" onclick="downloadFile('${m.fileId}');return false">📎 ${m.fileName}</a></div>`;
+      html+='</div>';
+    });
+  }
+  const cu=currentUser();
+  if(cu.role!=='دانش‌آموز'){
+    const grades=data.grades.filter(g=>g.subject.toLowerCase().includes(q));
+    if(grades.length>0){
+      html+='<h3 style="margin-top:16px">📊 نمرات مرتبط</h3><table><thead><tr><th>دانش‌آموز</th><th>درس</th><th>نمره</th></tr></thead><tbody>';
+      grades.slice(0,20).forEach(g=>{
+        const stu=data.users.find(x=>x.id===g.studentId);
+        html+=`<tr><td>${stu?.name||'?'}</td><td>${g.subject}</td><td>${g.score}</td></tr>`;
+      });
+      html+='</tbody></table>';
+    }
+  }
+  if(!html)html='<p class="empty">نتیجه‌ای پیدا نشد</p>';
+  res.innerHTML=html;
+}
+
+function renderChart(u){
+  const myGrades=data.grades.filter(g=>g.studentId===u.id);
+  if(myGrades.length===0)return '<div class="card"><p class="empty">هنوز نمره‌ای نیست</p></div>';
+  const termAverages=[];
+  (data.terms||[]).forEach(t=>{
+    const tg=myGrades.filter(g=>g.termId===t.id);
+    if(tg.length>0){const avg=tg.reduce((s,g)=>s+g.score,0)/tg.length;termAverages.push({name:t.name,avg:parseFloat(avg.toFixed(2))})}
+  });
+  if(termAverages.length===0)return '<div class="card"><p class="empty">نمره‌ای با ترم ثبت نشده</p></div>';
+  const maxAvg=Math.max(...termAverages.map(t=>t.avg),20);
+  let html='<div class="chart-container"><h2>📊 نمودار پیشرفت ترم‌ها</h2><div class="chart-bars">';
+  termAverages.forEach(t=>{
+    const height=(t.avg/maxAvg*100);
+    html+=`<div class="chart-bar-wrap"><div class="chart-bar" style="height:${height}%">${t.avg}</div><div class="chart-label">${t.name.replace(/^\d+\s*-\s*/,'')}</div></div>`;
+  });
+  html+='</div></div>';
+  html+='<div class="card"><h3>📋 خلاصه معدل‌ها</h3><table><thead><tr><th>ترم</th><th>معدل</th></tr></thead><tbody>';
+  termAverages.forEach(t=>{html+=`<tr><td>${t.name}</td><td><strong>${t.avg}</strong></td></tr>`});
+  const overall=termAverages.reduce((s,t)=>s+t.avg,0)/termAverages.length;
+  html+=`<tr style="background:#ebf8ff"><td><strong>معدل کل</strong></td><td><strong>${overall.toFixed(2)}</strong></td></tr></tbody></table></div>`;
+  const bySubject={};
+  myGrades.forEach(g=>{if(!bySubject[g.subject])bySubject[g.subject]=[];bySubject[g.subject].push(g.score)});
+  const subjectAvgs=Object.keys(bySubject).map(s=>({subject:s,avg:bySubject[s].reduce((a,b)=>a+b,0)/bySubject[s].length})).sort((a,b)=>b.avg-a.avg);
+  if(subjectAvgs.length>0){
+    html+='<div class="chart-container"><h2>📚 معدل هر درس</h2><div class="chart-bars">';
+    const maxSub=Math.max(...subjectAvgs.map(s=>s.avg),20);
+    subjectAvgs.forEach(s=>{
+      const height=(s.avg/maxSub*100);
+      html+=`<div class="chart-bar-wrap"><div class="chart-bar" style="height:${height}%">${s.avg.toFixed(1)}</div><div class="chart-label">${s.subject}</div></div>`;
+    });
+    html+='</div></div>';
+  }
+  html+='<div class="card"><button class="btn btn-primary" onclick="printReport(\''+u.id+'\')">🖨️ پرینت کارنامه</button></div>';
+  return html;
+}
+
+function printReport(studentId){
+  const stu=data.users.find(u=>u.id===studentId);
+  if(!stu)return alert('دانش‌آموز پیدا نشد');
+  const myGrades=data.grades.filter(g=>g.studentId===studentId);
+  if(myGrades.length===0)return alert('نمره‌ای ثبت نشده');
+  const stuClasses=data.classes.filter(c=>c.studentIds.includes(studentId));
+  const stuRecords=(data.records||[]).filter(r=>r.studentId===studentId);
+  let html='<div class="no-print" style="text-align:center;margin-bottom:20px;padding:12px;background:#f7fafc;border-radius:8px">';
+  html+='<button class="btn btn-primary" onclick="window.print()" style="margin:4px">🖨️ چاپ / PDF</button> ';
+  html+='<button class="btn btn-secondary" onclick="closePrint()" style="margin:4px">✕ بستن</button></div>';
+  html+=`<div class="print-header"><h1>🏫 کارنامه دانش‌آموز</h1><p>${data.settings?.schoolName||'سامانه مدرسه'}</p></div>`;
+  html+=`<div class="print-info"><div><strong>نام:</strong> ${stu.name}</div><div><strong>کلاس:</strong> ${stuClasses.map(c=>c.name).join('، ')||'—'}</div><div><strong>تاریخ:</strong> ${new Date().toLocaleDateString('fa-IR')}</div></div>`;
+  let allTotal=0,allCount=0;
+  (data.terms||[]).forEach(t=>{
+    const tg=myGrades.filter(g=>g.termId===t.id);
+    if(tg.length===0)return;
+    html+=`<h3 style="margin-top:20px;padding:8px;background:#edf2f7;border-radius:6px">📚 ${t.name}</h3>`;
+    html+='<table class="print-table"><thead><tr><th>کلاس</th><th>درس</th><th>نمره</th></tr></thead><tbody>';
+    let tt=0,tc=0;
+    tg.forEach(g=>{
+      const c=data.classes.find(x=>x.id===g.classId);
+      html+=`<tr><td>${c?.name||'?'}</td><td>${g.subject}</td><td>${g.score}</td></tr>`;
+      tt+=g.score;tc++;allTotal+=g.score;allCount++;
+    });
+    html+='</tbody></table>';
+    const ta=tc>0?(tt/tc).toFixed(2):'—';
+    html+=`<p class="print-avg"><strong>معدل ${t.name}: ${ta}</strong></p>`;
+  });
+  const fa=allCount>0?(allTotal/allCount).toFixed(2):'—';
+  html+=`<div class="print-final">معدل کل: ${fa}</div>`;
+  if(stuRecords.length>0){
+    let pos=0,neg=0;
+    stuRecords.forEach(r=>{const s=getRecordTypeScore(r.type);if(s>0)pos+=s;else if(s<0)neg+=s});
+    html+=`<div style="margin-top:20px;padding:10px;background:#fefcbf;border:1px solid #d69e2e;border-radius:6px"><strong>📋 انضباط:</strong> مثبت: +${pos} | منفی: ${neg} | جمع: ${pos+neg>0?'+':''}${pos+neg}</div>`;
+  }
+  html+=`<div class="print-footer"><div><div class="line"></div>مهر و امضای مدیر</div><div><div class="line"></div>امضای دبیر</div><div><div class="line"></div>امضای والدین</div></div>`;
+  const pa=document.getElementById('printArea');
+  pa.innerHTML=html;
+  pa.classList.add('show');
+}
+function closePrint(){document.getElementById('printArea').classList.remove('show')}
+
+function renderClassReport(u){
+  if(data.classes.length===0)return '<div class="card"><p class="empty">اول کلاس بساز</p></div>';
+  let classOptions='';
+  sortPersian(data.classes,c=>c.name).forEach(c=>classOptions+=`<option value="${c.id}">${c.name}</option>`);
+  let termOptions='';
+  (data.terms||[]).forEach(t=>termOptions+=`<option value="${t.id}">${t.name}</option>`);
+  if(!termOptions) return '<div class="card"><p class="empty">اول از منوی «مدیریت ترم‌ها» یک ترم بساز.</p></div>';
+  return `<div class="card"><h2>📊 کارنامه کلاسی</h2>
+    <div class="row" style="margin-bottom:15px">
+      <div class="form-group"><label>ترم</label><select id="crTerm" class="select-box" onchange="onClassReportChange()">${termOptions}</select></div>
+      <div class="form-group"><label>کلاس</label><select id="crClass" class="select-box" onchange="onClassReportChange()">${classOptions}</select></div>
+    </div>
+    <div id="classReportTable"></div>
+  </div>`;
+}
+function onClassReportChange(){
+  const termId=document.getElementById('crTerm').value;
+  const classId=document.getElementById('crClass').value;
+  const container=document.getElementById('classReportTable');
+  if(!termId||!classId){container.innerHTML='<p class="empty">انتخاب نشده</p>';return}
+  const c=data.classes.find(x=>x.id===classId);
+  if(!c)return;
+  const students=sortPersian(c.studentIds.map(id=>data.users.find(u=>u.id===id)).filter(Boolean),s=>s.name);
+  const subjects=c.subjects||[];
+  if(subjects.length===0){container.innerHTML='<p class="empty">این کلاس درسی ندارد</p>';return}
+  
+  let html = `<div style="margin-bottom:15px;display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn btn-primary btn-sm" onclick="printClassGrades('${classId}','${termId}')">🖨️ پرینت نمرات کلاسی</button>
+    <button class="btn btn-success btn-sm" onclick="exportClassGradesCSV('${classId}','${termId}')">📥 خروجی اکسل (CSV)</button>
+  </div>`;
+  
+  html+=`<div style="overflow-x:auto"><table><thead><tr><th>دانش‌آموز</th>`;
+  subjects.forEach(s=>html+=`<th>${s}</th>`);
+  html+='<th>معدل</th><th>یادداشت مشاور</th><th>ارتباط با والدین</th></tr></thead><tbody>';
+  
+  students.forEach(stu=>{
+    html+=`<tr><td>${stu.name}</td>`;
+    let total=0,count=0;
+    subjects.forEach(sub=>{
+      const g=data.grades.find(x=>x.studentId===stu.id&&x.classId===classId&&x.subject===sub&&x.termId===termId);
+      if(g){html+=`<td>${g.score}</td>`;total+=g.score;count++}
+      else{html+=`<td style="color:#cbd5e0">—</td>`}
+    });
+    const avg=count>0?(total/count).toFixed(2):'—';
+    
+    const note = (data.notes||[]).find(n=>n.studentId===stu.id);
+    const noteText = note ? note.text : '—';
+    
+    html+=`<td><strong>${avg}</strong></td>
+      <td><span class="muted" style="font-size:0.8rem">${noteText.length>20?noteText.substring(0,20)+'...':noteText}</span><br>
+      <button class="btn btn-secondary btn-sm" onclick="editCounselorNote('${stu.id}')">✏️ ویرایش</button></td>
+      <td><button class="btn btn-secondary btn-sm" onclick="sendToParent('${stu.id}')">✉️ پیام</button></td></tr>`;
+  });
+  html+='</tbody></table></div>';
+  container.innerHTML=html;
+}
+
+function exportClassGradesCSV(classId, termId){
+  const c = data.classes.find(x=>x.id===classId);
+  const term = data.terms.find(t=>t.id===termId);
+  if(!c || !term) return;
+  const students = sortPersian(c.studentIds.map(id=>data.users.find(u=>u.id===id)).filter(Boolean), s=>s.name);
+  const subjects = c.subjects || [];
+  
+  let csv = `\uFEFFلیست نمرات کلاس: ${c.name} - ${term.name}\n`;
+  csv += 'ردیف,نام دانش‌آموز,' + subjects.join(',') + ',معدل\n';
+  
+  students.forEach((stu, idx) => {
+    let total = 0, count = 0;
+    let row = `${idx+1},"${stu.name}",`;
+    subjects.forEach(sub => {
+      const g = data.grades.find(x => x.studentId===stu.id && x.classId===classId && x.subject===sub && x.termId===termId);
+      if(g){ row += `${g.score},`; total+=g.score; count++; }
+      else { row += `-,`; }
+    });
+    const avg = count>0 ? (total/count).toFixed(2) : '-';
+    row += avg + '\n';
+    csv += row;
+  });
+  
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `grades_${c.name}_${term.name}.csv`;
+  a.click();
+}
+
+function printClassGrades(classId, termId){
+  const c = data.classes.find(x=>x.id===classId);
+  const term = data.terms.find(t=>t.id===termId);
+  if(!c || !term) return alert('اطلاعات ناقص است');
+  
+  const students = sortPersian(c.studentIds.map(id=>data.users.find(u=>u.id===id)).filter(Boolean), s=>s.name);
+  const subjects = c.subjects || [];
+  
+  let html = '<div class="no-print" style="text-align:center;margin-bottom:20px;padding:12px;background:#f7fafc;border-radius:8px">';
+  html += '<button class="btn btn-primary" onclick="window.print()" style="margin:4px">🖨️ چاپ / PDF</button> ';
+  html += '<button class="btn btn-secondary" onclick="closePrint()" style="margin:4px">✕ بستن</button></div>';
+  
+  html += `<div class="print-header"><h1>🏫 لیست نمرات کلاسی</h1><p>${data.settings?.schoolName||''}</p></div>`;
+  html += `<div class="print-info"><div><strong>کلاس:</strong> ${c.name}</div><div><strong>ترم:</strong> ${term.name}</div><div><strong>تاریخ:</strong> ${new Date().toLocaleDateString('fa-IR')}</div></div>`;
+  
+  html += '<table class="print-table"><thead><tr><th>ردیف</th><th>نام دانش‌آموز</th>';
+  subjects.forEach(s => html += `<th>${s}</th>`);
+  html += '<th>معدل</th></tr></thead><tbody>';
+  
+  let classTotal = 0, classCount = 0;
+  
+  students.forEach((stu, idx) => {
+    html += `<tr><td>${idx+1}</td><td>${stu.name}</td>`;
+    let total = 0, count = 0;
+    subjects.forEach(sub => {
+      const g = data.grades.find(x => x.studentId===stu.id && x.classId===classId && x.subject===sub && x.termId===termId);
+      if(g){ html += `<td>${g.score}</td>`; total+=g.score; count++; classTotal+=g.score; classCount++; }
+      else { html += `<td>—</td>`; }
+    });
+    const avg = count>0 ? (total/count).toFixed(2) : '—';
+    html += `<td><strong>${avg}</strong></td></tr>`;
+  });
+  
+  html += '</tbody></table>';
+  const classAvg = classCount>0 ? (classTotal/classCount).toFixed(2) : '—';
+  html += `<div class="print-final">معدل کل کلاس: ${classAvg}</div>`;
+  
+  html += `<div class="print-footer"><div><div class="line"></div>مهر و امضای مدیر</div><div><div class="line"></div>امضای دبیر</div></div>`;
+  
+  const pa = document.getElementById('printArea');
+  pa.innerHTML = html;
+  pa.classList.add('show');
+}
+
+function editCounselorNote(studentId){
+  const stu = data.users.find(u=>u.id===studentId);
+  if(!stu) return;
+  const existing = (data.notes||[]).find(n=>n.studentId===studentId);
+  const text = prompt(`یادداشت خصوصی برای ${stu.name} (فقط مشاور و مدیر می‌بینند):`, existing ? existing.text : '');
+  if(text === null) return;
+  data.notes = data.notes || [];
+  data.notes = data.notes.filter(n=>n.studentId!==studentId);
+  if(text.trim()){
+    data.notes.push({studentId, text: text.trim(), date: Date.now()});
+  }
+  saveData();
+  alert('یادداشت ذخیره شد');
+  onClassReportChange();
+}
+
+function renderAttendance(u){
+  if(data.classes.length===0)return '<div class="card"><p class="empty">اول کلاس بساز</p></div>';
+  let classOptions='';
+  sortPersian(data.classes,c=>c.name).forEach(c=>classOptions+=`<option value="${c.id}">${c.name}</option>`);
+  return `<div class="card"><h2>📝 حضور و غیاب روزانه</h2>
+    <div class="form-group"><label>کلاس</label><select id="attClass" class="select-box" style="width:100%" onchange="onAttendanceChange()">${classOptions}</select></div>
+    <div id="attendanceTable"></div>
+  </div>`;
+}
+function initAttendance(){onAttendanceChange()}
+function onAttendanceChange(){
+  const classId=document.getElementById('attClass').value;
+  const container=document.getElementById('attendanceTable');
+  const c=data.classes.find(x=>x.id===classId);
+  if(!c){container.innerHTML='<p class="empty">کلاس انتخاب نشده</p>';return}
+  const students=sortPersian(c.studentIds.map(id=>data.users.find(u=>u.id===id)).filter(Boolean),s=>s.name);
+  const today=new Date().toLocaleDateString('fa-IR');
+  let html=`<p class="muted" style="margin-bottom:10px">تاریخ: ${today}</p>
+    <table><thead><tr><th>دانش‌آموز</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>`;
+  students.forEach(stu=>{
+    html+=`<tr><td>${stu.name}</td>
+      <td><select id="att_${stu.id}" class="select-box" style="width:100px">
+        <option value="present">حاضر</option><option value="absent">غایب</option>
+      </select></td>
+      <td><button class="btn btn-secondary btn-sm" onclick="saveAttendance('${stu.id}','${classId}')">ثبت</button></td></tr>`;
+  });
+  html+='</tbody></table>';
+  container.innerHTML=html;
+}
+function saveAttendance(studentId,classId){
+  const status=document.getElementById('att_'+studentId).value;
+  const typeName=status==='absent'?'غیبت غیرموجه':'حضور منظم';
+  const todayStr=new Date().toISOString().slice(0,10);
+  const already=data.records.find(r=>r.studentId===studentId&&r.date&&new Date(r.date).toISOString().slice(0,10)===todayStr&&(r.type==='غیبت غیرموجه'||r.type==='حضور منظم'));
+  if(already){
+    if(!confirm('امروز برای این دانش‌آموز ثبت شده. دوباره ثبت شود؟'))return;
+    data.records=data.records.filter(r=>r.id!==already.id);
+  }
+  data.records.push({id:'r'+Date.now()+Math.random().toString(36).slice(2,6),classId,studentId,type:typeName,note:'ثبت از سیستم حضور و غیاب',byId:data.currentUserId,date:Date.now()});
+  saveData(); alert('ثبت شد'); onAttendanceChange();
+}
+
+const DAYS = ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه'];
+function renderSchedule(u){
+  if(data.classes.length===0)return '<div class="card"><p class="empty">اول کلاس بساز</p></div>';
+  let classOptions='';
+  sortPersian(data.classes,c=>c.name).forEach(c=>classOptions+=`<option value="${c.id}">${c.name}</option>`);
+  return `<div class="card"><h2>📅 برنامه هفتگی</h2>
+    <div class="form-group"><label>کلاس</label><select id="schedClass" class="select-box" style="width:100%" onchange="onScheduleChange()">${classOptions}</select></div>
+    <div id="scheduleTable"></div>
+  </div>`;
+}
+function initSchedule(){onScheduleChange()}
+function onScheduleChange(){
+  const classId=document.getElementById('schedClass')?.value;
+  const container=document.getElementById('scheduleTable');
+  if(!container)return;
+  const c=data.classes.find(x=>x.id===classId);
+  if(!c){container.innerHTML='<p class="empty">کلاس انتخاب نشده</p>';return}
+  const u=currentUser();
+  const canEdit = u.role==='مدیر' || u.role==='دبیر';
+  let html='';
+  if(canEdit){
+    html+=`<div style="background:#f7fafc;padding:12px;border-radius:8px;margin-bottom:15px">
+      <h4 style="margin-bottom:10px">افزودن برنامه جدید</h4>
+      <div class="row">
+        <div class="form-group"><label>روز</label><select id="schedDay" class="select-box">${DAYS.map(d=>`<option value="${d}">${d}</option>`).join('')}</select></div>
+        <div class="form-group"><label>ساعت</label><input id="schedTime" placeholder="مثلاً ۸:۰۰ تا ۹:۳۰"></div>
+        <div class="form-group"><label>درس</label><input id="schedSubject" placeholder="ریاضی"></div>
+        <div class="form-group"><label>دبیر</label><input id="schedTeacher" placeholder="آقای احمدی"></div>
+        <div class="form-group" style="display:flex;align-items:flex-end"><button class="btn btn-primary" onclick="addScheduleItem('${classId}')">افزودن</button></div>
+      </div>
+    </div>`;
+  }
+  const schedule = c.schedule || [];
+  if(schedule.length===0){ html+='<p class="empty">هنوز برنامه‌ای ثبت نشده</p>'; }
+  else {
+    html+='<table><thead><tr><th>روز</th><th>ساعت</th><th>درس</th><th>دبیر</th>' + (canEdit?'<th>حذف</th>':'') + '</tr></thead><tbody>';
+    DAYS.forEach(day=>{
+      const items = schedule.filter(s=>s.day===day).sort((a,b)=>a.time.localeCompare(b.time));
+      items.forEach(item=>{
+        html+=`<tr><td><strong>${day}</strong></td><td>${item.time}</td><td>${item.subject}</td><td class="muted">${item.teacher}</td>`;
+        if(canEdit) html+=`<td><button class="btn btn-danger btn-sm" onclick="deleteScheduleItem('${classId}','${item.id}')">✕</button></td>`;
+        html+='</tr>';
+      });
+    });
+    html+='</tbody></table>';
+  }
+  container.innerHTML=html;
+}
+function addScheduleItem(classId){
+  const day=document.getElementById('schedDay').value;
+  const time=document.getElementById('schedTime').value.trim();
+  const subject=document.getElementById('schedSubject').value.trim();
+  const teacher=document.getElementById('schedTeacher').value.trim();
+  if(!time||!subject)return alert('ساعت و درس را پر کن');
+  const c=data.classes.find(x=>x.id===classId);
+  if(!c)return;
+  c.schedule = c.schedule || [];
+  c.schedule.push({id:'s'+Date.now(),day,time,subject,teacher});
+  saveData(); onScheduleChange();
+}
+function deleteScheduleItem(classId,itemId){
+  if(!confirm('حذف شود؟'))return;
+  const c=data.classes.find(x=>x.id===classId);
+  if(!c)return;
+  c.schedule=c.schedule.filter(s=>s.id!==itemId);
+  saveData(); onScheduleChange();
+}
+
+function renderHomework(u){
+  if(data.classes.length===0)return '<div class="card"><p class="empty">اول کلاس بساز</p></div>';
+  let html='<div class="card"><h2>📋 تکالیف و مهلت‌ها</h2>';
+  if(u.role==='دبیر' || u.role==='مدیر'){
+    let classOptions='';
+    sortPersian(data.classes,c=>c.name).forEach(c=>classOptions+=`<option value="${c.id}">${c.name}</option>`);
+    html+=`<div style="background:#f7fafc;padding:12px;border-radius:8px;margin-bottom:15px">
+      <h4 style="margin-bottom:10px">ایجاد تکلیف جدید</h4>
+      <div class="form-group"><label>کلاس</label><select id="hwClass" class="select-box">${classOptions}</select></div>
+      <div class="form-group"><label>عنوان تکلیف</label><input id="hwTitle" placeholder="مثلاً حل تمرین‌های فصل ۳"></div>
+      <div class="form-group"><label>توضیحات</label><textarea id="hwDesc" rows="2"></textarea></div>
+      <div class="form-group"><label>مهلت تحویل (تاریخ)</label><input id="hwDeadline" type="date"></div>
+      <button class="btn btn-primary" onclick="addHomework()">ثبت تکلیف</button>
+    </div>`;
+  }
+  const now = Date.now();
+  let hws = data.homeworks || [];
+  if(u.role==='دانش‌آموز'){
+    const myClassIds = data.classes.filter(c=>c.studentIds.includes(u.id)).map(c=>c.id);
+    hws = hws.filter(h=>myClassIds.includes(h.classId));
+  }
+  hws.sort((a,b)=>new Date(b.deadline)-new Date(a.deadline));
+  if(hws.length===0){ html+='<p class="empty">هنوز تکلیفی ثبت نشده</p>'; }
+  else {
+    html+='<div style="display:flex;flex-direction:column;gap:10px">';
+    hws.forEach(h=>{
+      const c=data.classes.find(x=>x.id===h.classId);
+      const deadlineDate = new Date(h.deadline);
+      const daysLeft = Math.ceil((deadlineDate-now)/(1000*60*60*24));
+      let statusColor = '#38a169'; let statusText = `${daysLeft} روز مونده`;
+      if(daysLeft<0){statusColor='#e53e3e';statusText='مهلت گذشته';}
+      else if(daysLeft<=2){statusColor='#d69e2e';statusText=`${daysLeft} روز مونده (فوری)`;}
+      else if(daysLeft===0){statusColor='#d69e2e';statusText='امروز آخرین فرصت';}
+      html+=`<div style="border:1px solid #e2e8f0;padding:12px;border-radius:8px;background:#fff">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px"><strong>${h.title}</strong><span style="color:${statusColor};font-weight:bold;font-size:0.85rem">${statusText}</span></div>
+        <div style="font-size:0.85rem;color:#718096;margin-bottom:8px">کلاس: ${c?.name||'?'} | مهلت: ${new Date(h.deadline).toLocaleDateString('fa-IR')}</div>
+        ${h.desc?`<p style="font-size:0.9rem;margin-bottom:8px">${escapeHtml(h.desc)}</p>`:''}
+        ${(u.role==='دبیر'||u.role==='مدیر')?`<button class="btn btn-danger btn-sm" onclick="deleteHomework('${h.id}')">حذف</button>`:''}
+      </div>`;
+    });
+    html+='</div>';
+  }
+  html+='</div>'; return html;
+}
+function initHomework(){}
+function initExams(){}
+function addHomework(){
+  const classId=document.getElementById('hwClass').value;
+  const title=document.getElementById('hwTitle').value.trim();
+  const desc=document.getElementById('hwDesc').value.trim();
+  const deadline=document.getElementById('hwDeadline').value;
+  if(!title||!deadline)return alert('عنوان و مهلت را پر کن');
+  data.homeworks = data.homeworks || [];
+  data.homeworks.push({id:'hw'+Date.now(), classId, title, desc, deadline, byId:data.currentUserId, createdAt:Date.now()});
+  saveData(); renderMain();
+}
+function deleteHomework(id){
+  if(!confirm('حذف شود؟'))return;
+  data.homeworks = data.homeworks.filter(h=>h.id!==id);
+  saveData(); renderMain();
+}
+
+function renderExams(u){
+  if(u.role==='دانش‌آموز'){
+    let myClassIds = data.classes.filter(c=>c.studentIds.includes(u.id)).map(c=>c.id);
+    let exams = (data.exams||[]).filter(e=>myClassIds.includes(e.classId)).sort((a,b)=>new Date(a.date)-new Date(b.date));
+    let html = '<div class="card"><h2>📝 امتحانات</h2>';
+    if(exams.length===0) { html+='<p class="empty">امتحانی ثبت نشده</p>'; }
+    else {
+      html+='<div style="display:flex;flex-direction:column;gap:12px">';
+      exams.forEach(ex=>{
+        const c = data.classes.find(x=>x.id===ex.classId);
+        const examDate = new Date(ex.date + 'T' + ex.time);
+        const now = new Date();
+        const diffMs = examDate - now;
+        
+        let statusHtml = '';
+        if(diffMs > 0){
+          const diffDays = Math.floor(diffMs / (1000*60*60*24));
+          const diffHours = Math.floor((diffMs / (1000*60*60)) % 24);
+          statusHtml = `<span style="background:#fefcbf;color:#975a16;padding:4px 8px;border-radius:4px;font-size:0.85rem;font-weight:bold">⏳ ${diffDays} روز و ${diffHours} ساعت مونده</span>`;
+        } else {
+          statusHtml = `<span style="background:#fed7d7;color:#c53030;padding:4px 8px;border-radius:4px;font-size:0.85rem;font-weight:bold">🔴 برگزار شد</span>`;
+        }
+        
+        html+=`<div style="border:1px solid #e2e8f0;padding:12px;border-radius:8px;background:#fff">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+            <strong>${ex.title} (${c?.name||'?'})</strong>
+            ${statusHtml}
+          </div>
+          <div style="font-size:0.85rem;color:#718096;margin-bottom:8px">تاریخ: ${new Date(ex.date).toLocaleDateString('fa-IR')} | ساعت: ${ex.time}</div>
+          ${ex.desc?`<p style="font-size:0.9rem;margin-bottom:8px">${escapeHtml(ex.desc)}</p>`:''}
+          ${ex.fileId?`<div style="margin-bottom:8px"><a href="#" onclick="downloadFile('${ex.fileId}');return false" style="background:#bee3f8;color:#2b6cb0;padding:4px 10px;border-radius:4px;text-decoration:none;font-size:0.85rem">📎 پاسخنامه / فایل ضمیمه</a></div>`:''}
+          
+          ${renderExamResults(ex, u)}
+        </div>`;
+      });
+      html+='</div>';
+    }
+    html+='</div>';
+    return html;
+  }
+  
+  let html = '<div class="card"><h2>📝 مدیریت امتحانات</h2>';
+  if(data.classes.length===0) return html + '<p class="empty">اول کلاس بساز</p></div>';
+  
+  let classOptions='';
+  sortPersian(data.classes,c=>c.name).forEach(c=>classOptions+=`<option value="${c.id}">${c.name}</option>`);
+  
+  html+=`<div style="background:#f7fafc;padding:12px;border-radius:8px;margin-bottom:20px">
+    <h4 style="margin-bottom:10px">ایجاد آزمون جدید</h4>
+    <div class="row">
+      <div class="form-group"><label>کلاس</label><select id="exClass" class="select-box">${classOptions}</select></div>
+      <div class="form-group"><label>عنوان</label><input id="exTitle" placeholder="مثلاً ریاضی میان‌ترم"></div>
+      <div class="form-group"><label>تاریخ (میلادی)</label><input id="exDate" type="date"></div>
+      <div class="form-group"><label>ساعت</label><input id="exTime" type="time"></div>
+    </div>
+    <div class="form-group"><label>توضیحات</label><textarea id="exDesc" rows="2"></textarea></div>
+    <div class="form-group"><label>فایل ضمیمه (پاسخنامه / سوالات)</label><input type="file" id="exFile"></div>
+    <button class="btn btn-primary" onclick="addExam()">ثبت آزمون</button>
+  </div>`;
+  
+  let exams = (data.exams||[]).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(exams.length===0) html+='<p class="empty">امتحانی ثبت نشده</p>';
+  else {
+    html+='<div style="display:flex;flex-direction:column;gap:12px">';
+    exams.forEach(ex=>{
+      const c = data.classes.find(x=>x.id===ex.classId);
+      html+=`<div style="border:1px solid #e2e8f0;padding:12px;border-radius:8px;background:#fff">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+          <strong>${ex.title} (${c?.name||'?'})</strong>
+          <span class="muted">${new Date(ex.date).toLocaleDateString('fa-IR')} - ${ex.time}</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn btn-secondary btn-sm" onclick="enterExamGrades('${ex.id}')">📝 ثبت نمرات آزمون</button>
+          ${ex.fileId?`<a href="#" onclick="downloadFile('${ex.fileId}');return false" class="btn btn-secondary btn-sm">📎 فایل ضمیمه</a>`:''}
+          <button class="btn btn-danger btn-sm" onclick="deleteExam('${ex.id}')">حذف آزمون</button>
+        </div>
+      </div>`;
+    });
+    html+='</div>';
+  }
+  html+='</div>';
+  return html;
+}
+
+async function addExam(){
+  const classId=document.getElementById('exClass').value;
+  const title=document.getElementById('exTitle').value.trim();
+  const date=document.getElementById('exDate').value;
+  const time=document.getElementById('exTime').value;
+  const desc=document.getElementById('exDesc').value.trim();
+  const fileInput=document.getElementById('exFile');
+  
+  if(!title||!date||!time) return alert('عنوان، تاریخ و ساعت را پر کن');
+  
+  let fileId=null, fileName=null;
+  if(fileInput.files[0]) {
+    try { fileId = await saveFileToDB(fileInput.files[0]); fileName = fileInput.files[0].name; } catch(e){ alert('خطا در فایل'); return;}
+  }
+  
+  data.exams = data.exams || [];
+  data.exams.push({id:'ex'+Date.now(), classId, title, date, time, desc, fileId, fileName, byId:data.currentUserId, createdAt:Date.now()});
+  saveData(); renderMain();
+}
+
+function deleteExam(id){
+  if(!confirm('حذف شود؟')) return;
+  data.exams = data.exams.filter(e=>e.id!==id);
+  saveData(); renderMain();
+}
+
+function enterExamGrades(examId){
+  const ex = data.exams.find(e=>e.id===examId);
+  if(!ex) return;
+  const c = data.classes.find(x=>x.id===ex.classId);
+  if(!c) return;
+  
+  const students = sortPersian(c.studentIds.map(id=>data.users.find(u=>u.id===id)).filter(Boolean), s=>s.name);
+  
+  let html = `<div class="card"><h2>ثبت نمرات آزمون: ${ex.title}</h2>
+    <p class="muted" style="margin-bottom:15px">نمرات را از ۰ تا ۲۰ وارد کنید.</p>
+    <table><thead><tr><th>دانش‌آموز</th><th>نمره</th><th>عملیات</th></tr></thead><tbody>`;
+    
+  students.forEach(stu=>{
+    const g = (data.examGrades||[]).find(x=>x.examId===examId && x.studentId===stu.id);
+    html += `<tr>
+      <td>${stu.name}</td>
+      <td><input type="number" min="0" max="20" step="0.25" id="exg_${stu.id}" value="${g?g.score:''}" style="width:70px;padding:6px;border:1px solid #ddd;border-radius:4px;text-align:center"></td>
+      <td><button class="btn btn-primary btn-sm" onclick="saveExamGrade('${examId}','${stu.id}')">ذخیره</button></td>
+    </tr>`;
+  });
+  
+  html += '</tbody></table><button class="btn btn-secondary" style="margin-top:15px" onclick="setTab(\'exams\')">بازگشت</button></div>';
+  
+  document.getElementById('tabContent').innerHTML = html;
+}
+
+function saveExamGrade(examId, studentId){
+  const input = document.getElementById('exg_'+studentId);
+  if(!input) return;
+  const val = parseFloat(input.value);
+  
+  data.examGrades = data.examGrades || [];
+  data.examGrades = data.examGrades.filter(x=>!(x.examId===examId && x.studentId===studentId));
+  
+  if(!input.value.trim()) {
+    saveData(); return;
+  }
+  if(isNaN(val) || val<0 || val>20) return alert('نمره بین ۰ تا ۲۰');
+  
+  data.examGrades.push({examId, studentId, score:val, updatedAt:Date.now()});
+  saveData();
+  input.style.background = '#c6f6d5'; setTimeout(()=>input.style.background='#fff', 1000);
+}
+
+function renderExamResults(ex, student){
+  const allGrades = (data.examGrades||[]).filter(x=>x.examId===ex.id);
+  if(allGrades.length === 0) return '<p class="muted" style="margin-top:10px;font-size:0.8rem">هنوز نمره‌ای برای این آزمون ثبت نشده است.</p>';
+  
+  const myGrade = allGrades.find(x=>x.studentId===student.id);
+  if(!myGrade) return '<p class="muted" style="margin-top:10px;font-size:0.8rem">شما در این آزمون نمره‌ای ندارید.</p>';
+  
+  const sorted = [...allGrades].sort((a,b)=>b.score-a.score);
+  const rank = sorted.findIndex(x=>x.studentId===student.id) + 1;
+  const count = allGrades.length;
+  
+  const avg = allGrades.reduce((s,g)=>s+g.score,0)/count;
+  const variance = allGrades.reduce((s,g)=>s+Math.pow(g.score-avg, 2),0)/count;
+  const sd = Math.sqrt(variance);
+  
+  let taraz = 5000;
+  if(sd > 0) taraz = 5000 + 1000 * ((myGrade.score - avg) / sd);
+  taraz = Math.round(taraz);
+  
+  return `<div style="margin-top:10px;background:#ebf8ff;padding:10px;border-radius:8px;font-size:0.85rem">
+    <strong>کارنامه شما در این آزمون:</strong>
+    <div style="display:flex;gap:15px;margin-top:5px;flex-wrap:wrap">
+      <span>نمره: <strong>${myGrade.score}</strong></span>
+      <span>رتبه: <strong>${rank}</strong> از ${count}</span>
+      <span>تراز: <strong>${taraz}</strong></span>
+      <span>میانگین کلاس: <strong>${avg.toFixed(2)}</strong></span>
+    </div>
+  </div>`;
+}
+
+function renderStudyTimer(u){
+  const todayStr = new Date().toISOString().slice(0,10);
+  const myTimers = (data.studyTimers||[]).filter(t=>t.userId===u.id);
+  const todaySessions = myTimers.filter(t=>new Date(t.date).toISOString().slice(0,10)===todayStr);
+  const todayTotal = todaySessions.reduce((s,t)=>s+t.minutes,0);
+  
+  let html = `<div class="card"><h2>⏱️ ثبت زمان مطالعه</h2>
+    <p style="margin-bottom:15px">امروز چقدر مطالعه کردی؟</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <input id="timerMinutes" type="number" placeholder="دقیقه" style="width:100px;padding:10px;border:1px solid #ddd;border-radius:8px">
+      <button class="btn btn-primary" onclick="addStudyTime('${u.id}')">ثبت</button>
+      <span style="font-weight:bold;color:#2b6cb0;margin-right:auto">مجموع امروز: ${todayTotal} دقیقه</span>
+    </div>
+  </div>`;
+  
+  html += '<div class="card"><h2>📊 تاریخچه مطالعه</h2>';
+  if(myTimers.length === 0) html += '<p class="empty">هنوز زمانی ثبت نکردی.</p>';
+  else {
+    html += '<table><thead><tr><th>تاریخ</th><th>مدت (دقیقه)</th></tr></thead><tbody>';
+    const byDate = {};
+    myTimers.forEach(t=>{
+      const d = new Date(t.date).toLocaleDateString('fa-IR');
+      byDate[d] = (byDate[d]||0) + t.minutes;
+    });
+    Object.keys(byDate).sort().reverse().forEach(d=>{
+      html += `<tr><td>${d}</td><td>${byDate[d]}</td></tr>`;
+    });
+    html += '</tbody></table>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function addStudyTime(userId){
+  const input = document.getElementById('timerMinutes');
+  const mins = parseInt(input.value);
+  if(isNaN(mins) || mins<=0) return alert('یک عدد صحیح مثبت وارد کن');
+  
+  data.studyTimers = data.studyTimers || [];
+  data.studyTimers.push({id:'st'+Date.now(), userId, minutes:mins, date:Date.now()});
+  saveData();
+  renderMain();
+}
+
+function renderChat(u){
+  let myClasses = [];
+  if(u.role==='دانش‌آموز'){ myClasses = data.classes.filter(c=>c.studentIds.includes(u.id)); }
+  else { myClasses = data.classes; }
+  if(myClasses.length===0) return '<div class="card"><p class="empty">شما به هیچ کلاسی متصل نیستید</p></div>';
+  let classOptions='';
+  sortPersian(myClasses,c=>c.name).forEach(c=>classOptions+=`<option value="${c.id}">${c.name}</option>`);
+  return `<div class="card"><h2>💬 گفتگوی کلاسی</h2>
+    <div class="form-group"><label>انتخاب کلاس</label><select id="chatClass" class="select-box" style="width:100%" onchange="onChatClassChange()">${classOptions}</select></div>
+    <div id="chatBox" style="height:350px;overflow-y:auto;background:#f7fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:12px"></div>
+    <div style="display:flex;gap:8px">
+      <input id="chatInput" placeholder="پیام خود را بنویسید..." style="flex:1;padding:10px;border:1px solid #e2e8f0;border-radius:8px;font-family:inherit" onkeypress="if(event.key==='Enter')sendChatMessage()">
+      <button class="btn btn-primary" onclick="sendChatMessage()">ارسال</button>
+    </div>
+  </div>`;
+}
+function initChat(){onChatClassChange()}
+function onChatClassChange(){
+  const classId=document.getElementById('chatClass').value;
+  const chatBox=document.getElementById('chatBox');
+  if(!chatBox) return;
+  const chatMsgs = (data.messages||[]).filter(m=>m.type==='chat' && m.toClassId===classId).sort((a,b)=>a.date-b.date);
+  if(chatMsgs.length===0){ chatBox.innerHTML='<p class="empty" style="padding:20px">هنوز پیامی در این کلاس ارسال نشده. اولین نفر باشید!</p>'; return; }
+  chatBox.innerHTML = '';
+  chatMsgs.forEach(m=>{
+    const from=data.users.find(x=>x.id===m.fromId);
+    const isMine = m.fromId===data.currentUserId;
+    chatBox.innerHTML += `<div style="margin-bottom:10px;text-align:${isMine?'left':'right'}">
+      <div style="display:inline-block;max-width:80%;padding:8px 12px;border-radius:12px;background:${isMine?'#bee3f8':'#fff'};border:1px solid #e2e8f0;text-align:right">
+        <div style="font-size:0.75rem;color:#4a5568;margin-bottom:4px"><strong>${from?.name||'?'}</strong> (${from?.role||'?'})</div>
+        <div style="font-size:0.9rem;line-height:1.6">${escapeHtml(m.text)}</div>
+        <div style="font-size:0.65rem;color:#a0aec0;margin-top:4px">${new Date(m.date).toLocaleTimeString('fa-IR')}</div>
+      </div>
+    </div>`;
+  });
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+function sendChatMessage(){
+  const u=currentUser();
+  const classId=document.getElementById('chatClass').value;
+  const input=document.getElementById('chatInput');
+  const text=input.value.trim();
+  if(!text)return;
+  data.messages=data.messages||[];
+  data.messages.push({id:'m'+Date.now()+Math.random().toString(36).slice(2,6),fromId:u.id,toIds:[],toClassId:classId,type:'chat',text:text,date:Date.now()});
+  saveData(); input.value=''; onChatClassChange();
+}
+
+function sendToParent(studentId){
+  const stu = data.users.find(u=>u.id===studentId);
+  if(!stu) return alert('دانش‌آموز پیدا نشد');
+  const message = prompt(`پیام برای والدین ${stu.name}:`);
+  if(!message) return;
+  data.messages = data.messages || [];
+  data.messages.push({id: 'm' + Date.now(),fromId: data.currentUserId,toIds: [],toClassId: null,type: 'parent',parentOf: studentId,text: message,date: Date.now()});
+  saveData();
+  alert('پیام برای والدین ثبت شد.');
+}
+
+document.getElementById('addProfileModal').addEventListener('click',e=>{if(e.target.id==='addProfileModal')closeAddProfileModal()});
+document.getElementById('editClassModal').addEventListener('click',e=>{if(e.target.id==='editClassModal')closeEditClassModal()});
+
+initDB().then(()=>renderProfiles()).catch(e=>{console.error(e);renderProfiles()});
+</script>
+</body>
+</html>
